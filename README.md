@@ -12,6 +12,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - Questions à choix multiples, explications, progression et résultat final.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
+- Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
 - Mise en page adaptée aux mobiles.
 
 Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Aucun compte, suivi de score persistant ni partage en ligne n’est inclus.
@@ -23,6 +24,13 @@ Le projet est une application statique exécutée dans le navigateur : il n’y 
 Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
 
 ## Historique des modifications
+
+### 2026-12-06 — Étape 1 : recherche et filtres des quiz locaux
+
+- Ajout d’un champ de recherche instantanée pour trouver les quiz créés localement par titre ou thème.
+- Ajout d’un filtre pour afficher tous les thèmes ou uniquement un thème choisi.
+- Affichage du nombre de résultats et d’un message clair en cas de recherche sans résultat.
+- Recherche et filtrage exécutés dans le navigateur ; aucun compte, serveur ou transmission de données ajoutés.
 
 ### 2026-12-06 — Documentation et sécurité
 
@@ -37,4 +45,3 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 - Contrôles et limites pour les quiz stockés localement, avec gestion des erreurs de stockage.
 - Liens Wikipédia configurés sur une adresse HTTPS fixe, avec paramètres encodés et attributs `noopener noreferrer`.
 - Ajout d’en-têtes de sécurité pour les hébergeurs statiques compatibles.
-

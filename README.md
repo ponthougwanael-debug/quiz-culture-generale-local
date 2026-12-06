@@ -4,13 +4,38 @@ Une première version fonctionnelle d’un site de quiz en français, sans compt
 
 ## Lancer le site
 
-Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilation n’est nécessaire. La police web peut nécessiter une connexion ; les fonctionnalités du site restent locales.
+Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilation n’est nécessaire. Les liens vers Wikipédia nécessitent une connexion Internet ; les fonctionnalités principales restent locales.
 
-## Inclus
+## Fonctionnalités
 
 - Quiz préconçus sur l’histoire, les sciences, la géographie, les arts et la culture, et le sport.
 - Questions à choix multiples, explications, progression et résultat final.
-- Création de quiz communautaires locaux : les quiz restent dans le stockage local du navigateur et ne sont pas publiés sur Internet.
+- Liens de recherche Wikipédia pour approfondir les réponses.
+- Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
 - Mise en page adaptée aux mobiles.
 
 Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Aucun compte, suivi de score persistant ni partage en ligne n’est inclus.
+
+## Sécurité et limites
+
+Le projet est une application statique exécutée dans le navigateur : il n’y a ni serveur ni authentification. Les données de `localStorage` peuvent être modifiées par l’utilisateur et ne doivent pas être considérées comme fiables. Les protections côté client réduisent certains risques, mais ne remplacent pas une validation côté serveur pour une future version en ligne avec comptes ou partage de quiz.
+
+Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
+
+## Historique des modifications
+
+### 2026-12-06 — Documentation et sécurité
+
+- Ajout de cette section pour consigner les changements importants du projet.
+- Clarification des limites de sécurité d’une application sans serveur et du stockage local.
+- Documentation de l’usage des en-têtes de sécurité et de leurs limites selon l’hébergeur.
+- Précision que les recherches Wikipédia nécessitent une connexion Internet.
+
+### 2026-12-06 — Renforcement côté navigateur
+
+- Remplacement des insertions HTML dynamiques pour réduire le risque d’injection XSS.
+- Contrôles et limites pour les quiz stockés localement, avec gestion des erreurs de stockage.
+- Liens Wikipédia configurés sur une adresse HTTPS fixe, avec paramètres encodés et attributs `noopener noreferrer`.
+- Ajout d’en-têtes de sécurité pour les hébergeurs statiques compatibles.
+
+> Pour chaque évolution future, ajouter une entrée datée ici : résumer les fichiers ou fonctionnalités concernés, le changement apporté et toute limite importante. Garder les entrées les plus récentes en premier.

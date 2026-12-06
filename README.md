@@ -38,4 +38,3 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 - Liens Wikipédia configurés sur une adresse HTTPS fixe, avec paramètres encodés et attributs `noopener noreferrer`.
 - Ajout d’en-têtes de sécurité pour les hébergeurs statiques compatibles.
 
-> Pour chaque évolution future, ajouter une entrée datée ici : résumer les fichiers ou fonctionnalités concernés, le changement apporté et toute limite importante. Garder les entrées les plus récentes en premier.

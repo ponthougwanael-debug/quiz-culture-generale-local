@@ -22,12 +22,14 @@ Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier -
 
 - Quiz préconçus sur l’histoire, les sciences, la géographie, les arts et la culture, et le sport.
 - Questions à choix multiples, explications, progression et résultat final.
+- Ordre des réponses mélangé à chaque partie.
+- Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
 - Mise en page adaptée aux mobiles.
 
-Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Aucun compte, suivi de score persistant ni partage en ligne n’est inclus.
+Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
 
 ## Sécurité et limites
 
@@ -36,6 +38,15 @@ Le projet est une application statique exécutée dans le navigateur : il n’y 
 Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
 
 ## Historique des modifications
+
+### 2026-12-15 — Étape 2 : scores, mélange des réponses et corrections
+
+- Meilleur score de chaque quiz enregistré dans le navigateur, affiché sur les cartes et sur l’écran de résultat (avec mention « Nouveau record ! »).
+- Ordre des réponses mélangé à chaque partie : la bonne réponse n’est plus devinable par sa position.
+- Navigation : le logo et le menu fonctionnent pendant une partie, et le bouton « Précédent » du navigateur ramène à l’accueil au lieu de quitter le site.
+- Création de quiz : les réponses en double, ou identiques à la bonne réponse, sont retirées.
+- Liens Wikipédia de fin de partie orientés vers le sujet de chaque question (champ `wiki` dans `data.js`) plutôt que vers la réponse seule.
+- Les données du navigateur abîmées ou modifiées à la main sont ignorées au lieu de faire planter la section Communauté.
 
 ### 2026-12-15 — Code lisible et données séparées
 

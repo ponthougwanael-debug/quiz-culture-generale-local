@@ -873,3 +873,7 @@ dialog::backdrop {
     width: 100%;
   }
 }
+.theme-card small.best-score {
+  font-weight: 700;
+  color: #2f3129;
+}

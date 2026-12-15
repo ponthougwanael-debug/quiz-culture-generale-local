@@ -11,4 +11,7 @@
   // Adresse *.workers.dev et adresses de prévisualisation des pull requests.
   "workers_dev": true,
   "preview_urls": true,
+  // Requis par « wrangler preview », que Cloudflare lance pour chaque pull
+  // request afin d'en publier une version de prévisualisation.
+  "previews": {},
 }

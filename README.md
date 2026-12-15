@@ -71,6 +71,11 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 18:24 — Prévisualisation des pull requests sur Cloudflare
+
+- Correction : la construction de prévisualisation que Cloudflare lance pour chaque pull request échouait. Sa commande (`wrangler preview`) exige un bloc `previews` dans `wrangler.jsonc`, même vide ; il est ajouté.
+- Cause trouvée dans le journal de construction Cloudflare. Vérifié en local que la configuration reste valide pour la mise en ligne (`wrangler deploy` et `wrangler versions upload` en simulation) ; la commande `wrangler preview` elle-même ne peut être essayée que chez Cloudflare.
+
 ### 2026-12-15 à 18:08 — Configuration de la mise en ligne
 
 - Ajout de `wrangler.jsonc`, la configuration Cloudflare, désormais enregistrée dans le dépôt au lieu d’être générée automatiquement à chaque déploiement.

@@ -13,6 +13,7 @@ test-results
 playwright-report
 CLAUDE.md
 README.md
+CHANGELOG.md
 package.json
 package-lock.json
 playwright.config.js

@@ -2,7 +2,7 @@
 
 ## Historique des modifications (obligatoire)
 
-À chaque modification du projet, ajouter une entrée **en tête** de la section « Historique des modifications » du `README.md`, dans le même commit que la modification :
+À chaque modification du projet, ajouter une entrée **en tête** du fichier `CHANGELOG.md` (juste après le paragraphe d’introduction), dans le même commit que la modification :
 
 - titre au format `### AAAA-MM-JJ à HH:MM — Titre court`, avec l’heure de Paris (`TZ=Europe/Paris date '+%Y-%m-%d à %H:%M'`) ;
 - une liste à puces des changements, rédigée en français, compréhensible sans lire le code ;

@@ -36,7 +36,7 @@ npx playwright install chromium     # une seule fois : télécharge le navigateu
 npm test                            # lance tous les tests
 ```
 
-Les tests ouvrent le site dans Chromium, servi par `tests/serveur.js`, qui applique les en-têtes de `_headers` comme le ferait l’hébergeur. Ils vérifient notamment les données des quiz, le déroulement d’une partie, les scores, la navigation, « Mes quiz », le partage et l’absence de blocage par la politique de sécurité.
+Les tests ouvrent le site dans Chromium, servi par `tests/serveur.js`, qui applique les en-têtes de `_headers` comme le ferait l’hébergeur. Ils vérifient notamment les données des quiz, le déroulement d’une partie, les scores, la navigation, « Mes quiz », le partage, le fonctionnement hors connexion, l’accessibilité et l’absence de blocage par la politique de sécurité. `tests/fonctions.spec.js` teste en plus directement les fonctions de calcul de `app.js` (validation, encodage des liens, tirage au hasard…).
 
 `npm run serveur` lance ce même serveur pour essayer le site sur http://127.0.0.1:4173 avec les en-têtes de sécurité.
 

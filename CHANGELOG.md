@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 19:44 — Tests des fonctions de calcul
+
+- Nouveau fichier `tests/fonctions.spec.js` : les fonctions de `app.js` qui ne touchent pas à l’affichage sont testées directement, sans passer par les clics. Cela couvre l’échappement du HTML, l’accord des pluriels, le découpage des « autres réponses », la validation et le nettoyage des quiz importés (limites de longueur, nombre de choix, choix en double, thème inconnu), l’encodage des liens de partage et son décodage (y compris un lien abîmé), le mélange des réponses et le tirage des questions au hasard.
+- Ces tests sont plus rapides et désignent plus précisément la fonction en cause quand quelque chose casse. Le site compte maintenant 79 tests automatiques.
+
 ### 2026-12-15 à 19:42 — Application installable et hors connexion
 
 - Le site peut s’installer comme une application : « Ajouter à l’écran d’accueil » sur téléphone, ou icône d’installation dans la barre d’adresse sur ordinateur. Il s’ouvre alors en plein écran, avec son nom et l’icône « Q » (nouveaux fichiers `manifest.webmanifest`, `icon-192.png`, `icon-512.png` et `icon-maskable-512.png`, tirés de `favicon.svg`).

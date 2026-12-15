@@ -97,6 +97,39 @@ test("les erreurs s'affichent dans le formulaire, sur le bon champ", async ({
   expect(await quizEnregistres(page)).toEqual([]);
 });
 
+test("plus de trois autres réponses : erreur au lieu d'une suppression silencieuse", async ({
+  page,
+}) => {
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").fill("Planètes");
+  await remplirQuestion(page, 0, {
+    q: "Planète rouge ?",
+    reponse: "Mars",
+    autres: "Vénus, Jupiter, Mercure, Saturne, Neptune",
+  });
+  await page.locator("#create-submit").click();
+  await expect(page.locator("#form-error")).toHaveText(
+    "Question 1 : indiquez trois autres réponses au maximum (vous en avez saisi 5).",
+  );
+  await expect(blocs(page).nth(0).locator(".q-options")).toBeFocused();
+  expect(await quizEnregistres(page)).toEqual([]);
+
+  // Les doublons ne comptent pas : 3 réponses distinctes, c'est accepté.
+  await blocs(page)
+    .nth(0)
+    .locator(".q-options")
+    .fill("Vénus, Jupiter, Mercure, vénus, Mars");
+  await page.locator("#create-submit").click();
+  await expect(page.locator("#create-dialog")).toBeHidden();
+  const [quiz] = await quizEnregistres(page);
+  expect(quiz.questions[0].options).toEqual([
+    "Mars",
+    "Vénus",
+    "Jupiter",
+    "Mercure",
+  ]);
+});
+
 test("les réponses en double ou égales à la bonne réponse sont retirées", async ({
   page,
 }) => {

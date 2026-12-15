@@ -425,6 +425,9 @@ document.addEventListener("click", (e) => {
 // Création, modification et suppression des quiz communautaires
 // ---------------------------------------------------------------------------
 const MAX_QUESTIONS = 20;
+// Une question compte 3 ou 4 choix : la bonne réponse et 2 ou 3 autres.
+const MIN_DISTRACTORS = 2,
+  MAX_DISTRACTORS = 3;
 const dialog = $("#create-dialog"),
   createForm = $("#create-form"),
   questionList = $("#question-list"),
@@ -458,7 +461,7 @@ function addQuestionBlock(question = null) {
     `<input id="q-text-${n}" class="q-text" maxlength="180" placeholder="Ex. Quelle planète est surnommée la planète rouge ?" required>` +
     `<label for="q-answer-${n}">Bonne réponse</label>` +
     `<input id="q-answer-${n}" class="q-answer" maxlength="100" placeholder="Ex. Mars" required>` +
-    `<label for="q-options-${n}">Autres réponses (séparées par des virgules)</label>` +
+    `<label for="q-options-${n}">Autres réponses (2 ou 3, séparées par des virgules)</label>` +
     `<input id="q-options-${n}" class="q-options" maxlength="200" placeholder="Vénus, Jupiter, Mercure" required>` +
     `<label for="q-fact-${n}">Explication <span class="optional">(facultative)</span></label>` +
     `<input id="q-fact-${n}" class="q-fact" maxlength="220" placeholder="Ex. Sa poussière riche en fer lui donne sa couleur.">`;
@@ -532,14 +535,20 @@ function readQuestionBlock(block, i) {
     };
   if (!q) return error("écrivez la question.", ".q-text");
   if (!answer) return error("indiquez la bonne réponse.", ".q-answer");
-  if (distractors.length < 2)
+  if (distractors.length < MIN_DISTRACTORS)
     return error(
       "ajoutez au moins deux autres réponses, différentes de la bonne réponse.",
       ".q-options",
     );
+  // Au-delà, les réponses en trop étaient auparavant supprimées sans prévenir.
+  if (distractors.length > MAX_DISTRACTORS)
+    return error(
+      `indiquez trois autres réponses au maximum (vous en avez saisi ${distractors.length}).`,
+      ".q-options",
+    );
   return {
     q,
-    options: [answer, ...distractors.slice(0, 3)],
+    options: [answer, ...distractors],
     answer,
     fact: fact || defaultFact(answer),
   };
@@ -656,8 +665,8 @@ function cleanImportedQuiz(raw) {
         fits(q.q, LIMITS.q) &&
         fits(q.answer, LIMITS.answer) &&
         fits(q.fact, LIMITS.fact) &&
-        q.options.length >= 3 &&
-        q.options.length <= 4 &&
+        q.options.length >= 1 + MIN_DISTRACTORS &&
+        q.options.length <= 1 + MAX_DISTRACTORS &&
         q.options.every((o) => fits(o, LIMITS.option)) &&
         new Set(q.options.map(lower)).size === q.options.length,
     );

@@ -13,6 +13,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
+- `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
 - `tests/` : tests automatiques (voir « Tests » ci-dessous).
 
@@ -51,6 +52,15 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 
 Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
 
+## Mise en ligne
+
+Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.ponthou-gwanael.workers.dev
+
+- Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
+- `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css` et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
+
 ## Sécurité et limites
 
 Le projet est une application statique exécutée dans le navigateur : il n’y a ni serveur ni authentification. Les données de `localStorage` peuvent être modifiées par l’utilisateur et ne doivent pas être considérées comme fiables. Les protections côté client réduisent certains risques, mais ne remplacent pas une validation côté serveur pour une future version en ligne avec comptes ou partage de quiz.
@@ -60,6 +70,14 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 18:08 — Configuration de la mise en ligne
+
+- Ajout de `wrangler.jsonc`, la configuration Cloudflare, désormais enregistrée dans le dépôt au lieu d’être générée automatiquement à chaque déploiement.
+- Ajout de `.assetsignore` : les tests, le README, `CLAUDE.md`, `package.json` et la configuration des outils ne sont plus mis en ligne avec le site (ils étaient jusqu’ici publiés et lisibles à côté du site).
+- Ajout d’une section « Mise en ligne » dans ce README.
+- Vérifié en lançant le site localement avec l’outil de Cloudflare (`wrangler dev`) : les pages du site s’affichent, les en-têtes de sécurité de `_headers` sont bien envoyés, et les fichiers de travail (`tests/`, `README.md`, `node_modules/`, `.git/`…) répondent « introuvable ».
+- 2 nouveaux tests : tout fichier du dépôt qui n’appartient pas au site doit être exclu de la mise en ligne, et la configuration Cloudflare doit rester celle d’un site statique.
 
 ### 2026-12-15 à 16:18 — Export et import des quiz
 

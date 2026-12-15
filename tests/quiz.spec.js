@@ -17,6 +17,8 @@ test("les données des quiz sont cohérentes", async ({ page }) => {
     for (const quiz of QUIZZES) {
       if (!THEME_INFO.some((t) => t.name === quiz.theme))
         erreurs.push(`${quiz.id} : thème inconnu`);
+      if (!LEVELS.includes(quiz.level))
+        erreurs.push(`${quiz.id} : niveau inconnu`);
       for (const q of quiz.questions) {
         if (q.options.length !== 4) erreurs.push(`4 choix attendus : ${q.q}`);
         if (!q.options.includes(q.answer))
@@ -39,7 +41,9 @@ test("les données des quiz sont cohérentes", async ({ page }) => {
   expect(problemes).toEqual([]);
 });
 
-test("six thèmes, chacun avec deux quiz de dix questions", async ({ page }) => {
+test("six thèmes, chacun avec trois quiz de dix questions", async ({
+  page,
+}) => {
   await expect(page.locator(".theme-card")).toHaveCount(6);
   await expect(
     page.locator('.theme-card[data-theme="Culture générale"]'),
@@ -49,7 +53,21 @@ test("six thèmes, chacun avec deux quiz de dix questions", async ({ page }) => 
       QUIZZES.filter((q) => q.theme === t.name).map((q) => q.questions.length),
     ),
   );
-  for (const quiz of parTheme) expect(quiz).toEqual([10, 10]);
+  for (const quiz of parTheme) expect(quiz).toEqual([10, 10, 10]);
+  // Un quiz de chaque niveau, du plus facile au plus difficile.
+  const niveaux = await page.evaluate(() =>
+    THEME_INFO.map((t) =>
+      QUIZZES.filter((q) => q.theme === t.name).map((q) => q.level),
+    ),
+  );
+  for (const n of niveaux) expect(n).toEqual(["Facile", "Moyen", "Difficile"]);
+  // Le niveau est affiché sur la carte du quiz.
+  await page.locator('.theme-card[data-theme="Sport"]').click();
+  await expect(page.locator("#play-view .quiz-count")).toHaveText([
+    "10 questions · Facile",
+    "10 questions · Moyen",
+    "10 questions · Difficile",
+  ]);
 });
 
 test("chaque quiz se joue jusqu'au bout", async ({ page }) => {
@@ -74,6 +92,7 @@ test("un thème propose le choix entre ses quiz, aussi au clavier", async ({
   await expect(page.locator("#play-view .quiz-card h3")).toHaveText([
     "Le grand mélange",
     "Le saviez-vous ?",
+    "Pour les fins connaisseurs",
   ]);
   await page.locator("#play-view .card-link").nth(1).focus();
   await page.keyboard.press("Enter");
@@ -108,7 +127,7 @@ test("le meilleur score est enregistré, conservé et affiché", async ({
   page,
 }) => {
   const carte = page.locator('.theme-card[data-theme="Histoire"]');
-  await expect(carte).toContainText("2 quiz");
+  await expect(carte).toContainText("3 quiz");
   await expect(carte).not.toContainText("joué");
 
   await ouvrirTheme(page, "Histoire");
@@ -130,7 +149,7 @@ test("le meilleur score est enregistré, conservé et affiché", async ({
   );
 
   await page.locator("#home").click();
-  await expect(carte).toContainText("2 quiz · 1 joué");
+  await expect(carte).toContainText("3 quiz · 1 joué");
   await page.reload();
   await carte.click();
   await expect(page.locator("#play-view .quiz-card").first()).toContainText(

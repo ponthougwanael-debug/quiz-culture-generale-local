@@ -42,7 +42,7 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 
 ## Fonctionnalités
 
-- 12 quiz préconçus de 10 questions (120 questions), deux par thème : culture générale, histoire, sciences, géographie, arts et culture, sport.
+- 18 quiz préconçus de 10 questions (180 questions), trois par thème (un facile, un moyen, un difficile) : culture générale, histoire, sciences, géographie, arts et culture, sport.
 - Questions à choix multiples, explications, progression et résultat final.
 - Ordre des réponses mélangé à chaque partie.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.

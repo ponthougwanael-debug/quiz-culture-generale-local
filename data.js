@@ -4,6 +4,8 @@
 // Ajoutez ou modifiez des questions ici : chaque question a un énoncé (q),
 // des choix (options), la bonne réponse (answer, identique à l’un des choix)
 // une explication (fact) et, en option, le sujet à chercher sur Wikipédia (wiki).
+// Chaque quiz a un niveau (level), pris dans LEVELS.
+const LEVELS = ["Facile", "Moyen", "Difficile"];
 const THEME_INFO = [
   {
     name: "Histoire",
@@ -47,6 +49,7 @@ const QUIZZES = [
     id: "general",
     title: "Le grand mélange",
     theme: "Culture générale",
+    level: "Facile",
     questions: [
       {
         q: "Combien de jours compte une année bissextile ?",
@@ -129,6 +132,7 @@ const QUIZZES = [
     id: "general-2",
     title: "Le saviez-vous ?",
     theme: "Culture générale",
+    level: "Moyen",
     questions: [
       {
         q: "Combien de pattes a une araignée ?",
@@ -213,9 +217,103 @@ const QUIZZES = [
     ],
   },
   {
+    id: "general-3",
+    title: "Pour les fins connaisseurs",
+    theme: "Culture générale",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Combien de faces compte un icosaèdre ?",
+        options: ["12", "16", "20", "24"],
+        answer: "20",
+        fact: "Les dés à vingt faces des jeux de rôle ont la forme d’un icosaèdre.",
+        wiki: "Icosaèdre",
+      },
+      {
+        q: "Que mesure l’échelle de Beaufort ?",
+        options: [
+          "La force du vent",
+          "La puissance des séismes",
+          "La dureté des minéraux",
+          "L’acidité d’un liquide",
+        ],
+        answer: "La force du vent",
+        fact: "Elle va de 0 (calme) à 12 (ouragan) et sert encore en mer.",
+        wiki: "Échelle de Beaufort",
+      },
+      {
+        q: "Quelle est la langue officielle du Brésil ?",
+        options: ["L’espagnol", "Le portugais", "L’italien", "Le français"],
+        answer: "Le portugais",
+        fact: "C’est un héritage de la colonisation portugaise, à partir de 1500.",
+        wiki: "Portugais",
+      },
+      {
+        q: "Comment appelle-t-on une personne qui collectionne les timbres ?",
+        options: [
+          "Un philatéliste",
+          "Un numismate",
+          "Un cruciverbiste",
+          "Un bibliophile",
+        ],
+        answer: "Un philatéliste",
+        fact: "Le numismate collectionne les monnaies, le cruciverbiste aime les mots croisés.",
+        wiki: "Philatélie",
+      },
+      {
+        q: "Dans quelle ville se trouve le siège de l’Organisation des Nations unies ?",
+        options: ["Genève", "New York", "Bruxelles", "Washington"],
+        answer: "New York",
+        fact: "Le siège de l’ONU est installé à Manhattan, au bord de l’East River.",
+        wiki: "Siège des Nations unies",
+      },
+      {
+        q: "Quelle unité mesure la fréquence ?",
+        options: ["Le watt", "Le pascal", "Le hertz", "Le newton"],
+        answer: "Le hertz",
+        fact: "Un hertz correspond à une oscillation par seconde ; l’unité porte le nom du physicien Heinrich Hertz.",
+        wiki: "Hertz",
+      },
+      {
+        q: "Quel gaz fait briller en rouge-orangé les tubes des enseignes lumineuses qui portent son nom ?",
+        options: ["L’argon", "L’hélium", "Le krypton", "Le néon"],
+        answer: "Le néon",
+        fact: "Les autres couleurs des « néons » viennent d’autres gaz ou de poudres fluorescentes.",
+        wiki: "Néon",
+      },
+      {
+        q: "Quel est le point le plus profond connu des océans ?",
+        options: [
+          "La fosse des Mariannes",
+          "La fosse de Porto Rico",
+          "La fosse des Tonga",
+          "La fosse du Japon",
+        ],
+        answer: "La fosse des Mariannes",
+        fact: "Dans le Pacifique, elle plonge à près de 11 000 mètres sous la surface.",
+        wiki: "Fosse des Mariannes",
+      },
+      {
+        q: "Combien de cases compte un échiquier ?",
+        options: ["49", "64", "81", "100"],
+        answer: "64",
+        fact: "Huit rangées de huit cases, alternativement claires et foncées.",
+        wiki: "Échiquier",
+      },
+      {
+        q: "Quel est l’ingrédient principal du guacamole ?",
+        options: ["Le concombre", "La courgette", "L’avocat", "Le petit pois"],
+        answer: "L’avocat",
+        fact: "Cette purée d’avocat vient de la cuisine mexicaine.",
+        wiki: "Guacamole",
+      },
+    ],
+  },
+  {
     id: "history",
     title: "Petite histoire du monde",
     theme: "Histoire",
+    level: "Facile",
     questions: [
       {
         q: "Quelle civilisation a construit le Machu Picchu ?",
@@ -303,6 +401,7 @@ const QUIZZES = [
     id: "history-2",
     title: "Grandes figures et grandes dates",
     theme: "Histoire",
+    level: "Moyen",
     questions: [
       {
         q: "Quelle jeune femme a mené les troupes françaises lors de la levée du siège d’Orléans en 1429 ?",
@@ -397,9 +496,103 @@ const QUIZZES = [
     ],
   },
   {
+    id: "history-3",
+    title: "Énigmes du passé",
+    theme: "Histoire",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Dans quelle région l’écriture cunéiforme est-elle apparue ?",
+        options: ["En Égypte", "En Mésopotamie", "En Chine", "En Grèce"],
+        answer: "En Mésopotamie",
+        fact: "Il y a plus de 5 000 ans, on y gravait des signes en forme de clous sur des tablettes d’argile.",
+        wiki: "Cunéiforme",
+      },
+      {
+        q: "Quel roi de France a été guillotiné en 1793 ?",
+        options: ["Louis XIV", "Louis XV", "Louis XVI", "Louis XVIII"],
+        answer: "Louis XVI",
+        fact: "Il a été exécuté le 21 janvier 1793, sur l’actuelle place de la Concorde, à Paris.",
+        wiki: "Louis XVI",
+      },
+      {
+        q: "Quel traité, signé en 1919, a mis fin à la Première Guerre mondiale avec l’Allemagne ?",
+        options: [
+          "Le traité de Versailles",
+          "Le traité de Rome",
+          "Le traité de Westphalie",
+          "Le traité de Tordesillas",
+        ],
+        answer: "Le traité de Versailles",
+        fact: "Il a été signé le 28 juin 1919 dans la galerie des Glaces du château de Versailles.",
+        wiki: "Traité de Versailles",
+      },
+      {
+        q: "Quel général carthaginois a franchi les Alpes avec des éléphants ?",
+        options: ["Hamilcar", "Hannibal", "Scipion", "Hasdrubal"],
+        answer: "Hannibal",
+        fact: "Il a marché sur Rome en 218 av. J.-C., pendant la deuxième guerre punique.",
+        wiki: "Hannibal Barca",
+      },
+      {
+        q: "Quel chef gaulois a été vaincu par Jules César à Alésia, en 52 av. J.-C. ?",
+        options: ["Ambiorix", "Brennus", "Vercingétorix", "Dumnorix"],
+        answer: "Vercingétorix",
+        fact: "Assiégé dans l’oppidum d’Alésia, il a fini par se rendre à César.",
+        wiki: "Siège d'Alésia",
+      },
+      {
+        q: "Sous quelle dynastie chinoise la Cité interdite de Pékin a-t-elle été construite ?",
+        options: ["Les Han", "Les Tang", "Les Ming", "Les Qing"],
+        answer: "Les Ming",
+        fact: "Elle a été bâtie de 1406 à 1420, sous l’empereur Yongle.",
+        wiki: "Cité interdite",
+      },
+      {
+        q: "Quel empire Soliman le Magnifique a-t-il dirigé ?",
+        options: [
+          "L’Empire perse",
+          "L’Empire ottoman",
+          "L’Empire moghol",
+          "L’Empire byzantin",
+        ],
+        answer: "L’Empire ottoman",
+        fact: "Son règne, de 1520 à 1566, marque l’apogée de l’empire.",
+        wiki: "Soliman le Magnifique",
+      },
+      {
+        q: "Quelle épidémie a tué une grande partie des Européens au milieu du XIVe siècle ?",
+        options: [
+          "La peste noire",
+          "Le choléra",
+          "La variole",
+          "La grippe espagnole",
+        ],
+        answer: "La peste noire",
+        fact: "De 1347 à 1352, elle a emporté entre un tiers et la moitié de la population européenne.",
+        wiki: "Peste noire",
+      },
+      {
+        q: "Comment s’appelait le premier satellite artificiel, lancé en 1957 ?",
+        options: ["Vostok 1", "Explorer 1", "Spoutnik 1", "Apollo 1"],
+        answer: "Spoutnik 1",
+        fact: "L’URSS l’a placé en orbite le 4 octobre 1957, ouvrant la conquête spatiale.",
+        wiki: "Spoutnik 1",
+      },
+      {
+        q: "En quelle année Nelson Mandela est-il devenu président de l’Afrique du Sud ?",
+        options: ["1990", "1994", "1999", "2004"],
+        answer: "1994",
+        fact: "Libéré en 1990 après 27 ans de prison, il a été le premier président noir du pays.",
+        wiki: "Nelson Mandela",
+      },
+    ],
+  },
+  {
     id: "science",
     title: "Sciences étonnantes",
     theme: "Sciences",
+    level: "Facile",
     questions: [
       {
         q: "Quelle planète est surnommée la planète rouge ?",
@@ -487,6 +680,7 @@ const QUIZZES = [
     id: "science-2",
     title: "Corps, nature et cosmos",
     theme: "Sciences",
+    level: "Moyen",
     questions: [
       {
         q: "Quel est l’animal terrestre le plus rapide ?",
@@ -576,9 +770,98 @@ const QUIZZES = [
     ],
   },
   {
+    id: "science-3",
+    title: "Défis scientifiques",
+    theme: "Sciences",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Quel est l’élément chimique le plus abondant dans l’Univers ?",
+        options: ["L’hélium", "L’oxygène", "Le carbone", "L’hydrogène"],
+        answer: "L’hydrogène",
+        fact: "Il représente environ les trois quarts de la masse de la matière ordinaire.",
+        wiki: "Hydrogène",
+      },
+      {
+        q: "Quelle particule porte une charge électrique négative ?",
+        options: ["Le proton", "L’électron", "Le neutron", "Le photon"],
+        answer: "L’électron",
+        fact: "Le physicien J. J. Thomson l’a découvert en 1897.",
+        wiki: "Électron",
+      },
+      {
+        q: "Quel est le symbole chimique du sodium ?",
+        options: ["So", "Sd", "Na", "S"],
+        answer: "Na",
+        fact: "Il vient de son nom latin, natrium. S est le symbole du soufre.",
+        wiki: "Sodium",
+      },
+      {
+        q: "Sur quelle planète un jour dure-t-il plus longtemps qu’une année ?",
+        options: ["Mercure", "Vénus", "Neptune", "Saturne"],
+        answer: "Vénus",
+        fact: "Elle met environ 243 jours terrestres à tourner sur elle-même, et 225 à faire le tour du Soleil.",
+        wiki: "Vénus (planète)",
+      },
+      {
+        q: "Quel chimiste a publié en 1869 le premier tableau périodique des éléments ?",
+        options: [
+          "Antoine Lavoisier",
+          "Niels Bohr",
+          "Dmitri Mendeleïev",
+          "Ernest Rutherford",
+        ],
+        answer: "Dmitri Mendeleïev",
+        fact: "Il y a laissé des cases vides pour des éléments encore inconnus, découverts ensuite.",
+        wiki: "Tableau périodique des éléments",
+      },
+      {
+        q: "Quel groupe sanguin est appelé « donneur universel » ?",
+        options: ["AB positif", "O négatif", "A négatif", "B positif"],
+        answer: "O négatif",
+        fact: "Ses globules rouges peuvent être transfusés à presque tout le monde ; AB positif est le receveur universel.",
+        wiki: "Groupe sanguin",
+      },
+      {
+        q: "Quelle unité mesure la résistance électrique ?",
+        options: ["Le volt", "L’ampère", "Le coulomb", "L’ohm"],
+        answer: "L’ohm",
+        fact: "La loi d’Ohm relie tension, résistance et intensité : U = R × I.",
+        wiki: "Ohm",
+      },
+      {
+        q: "Quel minéral est le plus dur sur l’échelle de Mohs ?",
+        options: ["Le quartz", "Le corindon", "Le diamant", "La topaze"],
+        answer: "Le diamant",
+        fact: "Il obtient la note maximale de 10 ; le corindon (rubis, saphir) est noté 9.",
+        wiki: "Échelle de Mohs",
+      },
+      {
+        q: "Quel élément de la cellule produit l’essentiel de son énergie ?",
+        options: [
+          "Le ribosome",
+          "La mitochondrie",
+          "L’appareil de Golgi",
+          "Le lysosome",
+        ],
+        answer: "La mitochondrie",
+        fact: "Elle fabrique l’ATP, le « carburant » de la cellule, et possède son propre ADN.",
+        wiki: "Mitochondrie",
+      },
+      {
+        q: "Quelles sont les premières décimales du nombre π ?",
+        options: ["3,14159", "3,14259", "3,15149", "3,14195"],
+        answer: "3,14159",
+        fact: "π est le rapport entre la circonférence d’un cercle et son diamètre.",
+        wiki: "Pi",
+      },
+    ],
+  },
+  {
     id: "geography",
     title: "La planète en questions",
     theme: "Géographie",
+    level: "Facile",
     questions: [
       {
         q: "Quelle est la capitale du Canada ?",
@@ -661,6 +944,7 @@ const QUIZZES = [
     id: "geography-2",
     title: "Capitales et merveilles",
     theme: "Géographie",
+    level: "Moyen",
     questions: [
       {
         q: "Quelle est la capitale du Brésil ?",
@@ -745,9 +1029,113 @@ const QUIZZES = [
     ],
   },
   {
+    id: "geography-3",
+    title: "Le tour du monde expert",
+    theme: "Géographie",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Quelle est la capitale du Maroc ?",
+        options: ["Casablanca", "Rabat", "Marrakech", "Fès"],
+        answer: "Rabat",
+        fact: "Casablanca est la plus grande ville du pays, mais la capitale est Rabat.",
+        wiki: "Rabat",
+      },
+      {
+        q: "Quel est le plus long fleuve d’Europe ?",
+        options: ["Le Danube", "Le Rhin", "La Volga", "La Loire"],
+        answer: "La Volga",
+        fact: "Longue d’environ 3 500 km, elle traverse la Russie et se jette dans la mer Caspienne.",
+        wiki: "Volga",
+      },
+      {
+        q: "Quel pays s’étend sur le plus grand nombre de fuseaux horaires, territoires d’outre-mer compris ?",
+        options: ["La Russie", "Les États-Unis", "La Chine", "La France"],
+        answer: "La France",
+        fact: "Grâce à ses territoires d’outre-mer, la France couvre 12 fuseaux horaires, 13 avec la Terre-Adélie.",
+        wiki: "Fuseau horaire",
+      },
+      {
+        q: "Quel pays est entièrement entouré par l’Afrique du Sud ?",
+        options: ["Le Lesotho", "L’Eswatini", "Le Botswana", "Le Malawi"],
+        answer: "Le Lesotho",
+        fact: "Avec Saint-Marin et le Vatican, c’est l’un des trois pays entièrement enclavés dans un seul autre.",
+        wiki: "Lesotho",
+      },
+      {
+        q: "Dans quelle ville siègent le gouvernement et le Parlement suisses ?",
+        options: ["Genève", "Zurich", "Berne", "Lausanne"],
+        answer: "Berne",
+        fact: "La Suisse n’a pas officiellement de capitale : Berne est sa « ville fédérale ».",
+        wiki: "Berne",
+      },
+      {
+        q: "Quel désert est réputé le plus aride du monde, hors régions polaires ?",
+        options: [
+          "Le désert de Gobi",
+          "Le Kalahari",
+          "Le désert d’Atacama",
+          "Le Namib",
+        ],
+        answer: "Le désert d’Atacama",
+        fact: "Au nord du Chili, certaines stations météo n’y ont presque jamais mesuré de pluie.",
+        wiki: "Désert d'Atacama",
+      },
+      {
+        q: "Quel est le pays le plus peuplé d’Afrique ?",
+        options: [
+          "L’Éthiopie",
+          "Le Nigeria",
+          "L’Égypte",
+          "La République démocratique du Congo",
+        ],
+        answer: "Le Nigeria",
+        fact: "Il compte plus de 200 millions d’habitants.",
+        wiki: "Nigeria",
+      },
+      {
+        q: "Quel lac contient le plus grand volume d’eau douce liquide du monde ?",
+        options: [
+          "Le lac Supérieur",
+          "Le lac Victoria",
+          "Le lac Tanganyika",
+          "Le lac Baïkal",
+        ],
+        answer: "Le lac Baïkal",
+        fact: "En Sibérie, profond de plus de 1 600 mètres, il renferme environ un cinquième de l’eau douce liquide de surface.",
+        wiki: "Lac Baïkal",
+      },
+      {
+        q: "Quelle ligne imaginaire sépare l’hémisphère Nord de l’hémisphère Sud ?",
+        options: [
+          "Le méridien de Greenwich",
+          "L’équateur",
+          "Le tropique du Cancer",
+          "Le cercle polaire arctique",
+        ],
+        answer: "L’équateur",
+        fact: "Elle fait le tour de la Terre sur environ 40 000 km.",
+        wiki: "Équateur (ligne)",
+      },
+      {
+        q: "De quel pays Oulan-Bator est-elle la capitale ?",
+        options: [
+          "Le Kazakhstan",
+          "Le Kirghizistan",
+          "La Mongolie",
+          "Le Népal",
+        ],
+        answer: "La Mongolie",
+        fact: "Elle est souvent citée comme la capitale la plus froide du monde.",
+        wiki: "Oulan-Bator",
+      },
+    ],
+  },
+  {
     id: "culture",
     title: "Arts, images et idées",
     theme: "Arts & culture",
+    level: "Facile",
     questions: [
       {
         q: "Qui a peint La Nuit étoilée ?",
@@ -860,6 +1248,7 @@ const QUIZZES = [
     id: "culture-2",
     title: "Livres, musique et cinéma",
     theme: "Arts & culture",
+    level: "Moyen",
     questions: [
       {
         q: "Qui a écrit « Le Petit Prince » ?",
@@ -959,9 +1348,133 @@ const QUIZZES = [
     ],
   },
   {
+    id: "culture-3",
+    title: "Chefs-d’œuvre et créateurs",
+    theme: "Arts & culture",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Qui a peint « La Jeune Fille à la perle » ?",
+        options: [
+          "Rembrandt",
+          "Johannes Vermeer",
+          "Pierre Paul Rubens",
+          "Jan van Eyck",
+        ],
+        answer: "Johannes Vermeer",
+        fact: "Ce tableau, peint vers 1665, est exposé au Mauritshuis, à La Haye.",
+        wiki: "La Jeune Fille à la perle",
+      },
+      {
+        q: "Quel compositeur a écrit « Les Quatre Saisons » ?",
+        options: [
+          "Antonio Vivaldi",
+          "Jean-Sébastien Bach",
+          "Wolfgang Amadeus Mozart",
+          "Georg Friedrich Haendel",
+        ],
+        answer: "Antonio Vivaldi",
+        fact: "Ces quatre concertos pour violon ont été publiés en 1725.",
+        wiki: "Les Quatre Saisons",
+      },
+      {
+        q: "Qui a écrit « À la recherche du temps perdu » ?",
+        options: [
+          "Gustave Flaubert",
+          "Émile Zola",
+          "Marcel Proust",
+          "Honoré de Balzac",
+        ],
+        answer: "Marcel Proust",
+        fact: "Ce roman en sept tomes a été publié de 1913 à 1927.",
+        wiki: "À la recherche du temps perdu",
+      },
+      {
+        q: "À quel mouvement artistique Salvador Dalí appartenait-il ?",
+        options: [
+          "Le cubisme",
+          "L’impressionnisme",
+          "Le fauvisme",
+          "Le surréalisme",
+        ],
+        answer: "Le surréalisme",
+        fact: "Ses montres molles de « La Persistance de la mémoire » (1931) en sont devenues l’emblème.",
+        wiki: "Surréalisme",
+      },
+      {
+        q: "Qui a réalisé le film « Les Quatre Cents Coups » (1959) ?",
+        options: [
+          "François Truffaut",
+          "Jean-Luc Godard",
+          "Claude Chabrol",
+          "Éric Rohmer",
+        ],
+        answer: "François Truffaut",
+        fact: "Ce film est l’un des manifestes de la Nouvelle Vague.",
+        wiki: "Les Quatre Cents Coups",
+      },
+      {
+        q: "Dans quelle ville se trouve l’opéra de la Scala ?",
+        options: ["Rome", "Milan", "Venise", "Naples"],
+        answer: "Milan",
+        fact: "Ce théâtre lyrique a été inauguré en 1778.",
+        wiki: "La Scala",
+      },
+      {
+        q: "Quel architecte a conçu la pyramide du Louvre ?",
+        options: [
+          "Le Corbusier",
+          "Frank Gehry",
+          "Jean Nouvel",
+          "Ieoh Ming Pei",
+        ],
+        answer: "Ieoh Ming Pei",
+        fact: "La pyramide de verre a été inaugurée en 1989.",
+        wiki: "Pyramide du Louvre",
+      },
+      {
+        q: "Qui a écrit « L’Étranger » (1942) ?",
+        options: [
+          "Jean-Paul Sartre",
+          "Albert Camus",
+          "André Malraux",
+          "André Gide",
+        ],
+        answer: "Albert Camus",
+        fact: "Camus a reçu le prix Nobel de littérature en 1957.",
+        wiki: "L'Étranger",
+      },
+      {
+        q: "Quels instruments composent un quatuor à cordes classique ?",
+        options: [
+          "Quatre violons",
+          "Deux violons, un alto et un violoncelle",
+          "Un violon, un alto, un violoncelle et une contrebasse",
+          "Deux violons et deux violoncelles",
+        ],
+        answer: "Deux violons, un alto et un violoncelle",
+        fact: "Joseph Haydn a largement contribué à populariser cette formation.",
+        wiki: "Quatuor à cordes",
+      },
+      {
+        q: "Quel peintre a fait scandale en 1863 avec « Le Déjeuner sur l’herbe » ?",
+        options: [
+          "Édouard Manet",
+          "Edgar Degas",
+          "Gustave Courbet",
+          "Auguste Renoir",
+        ],
+        answer: "Édouard Manet",
+        fact: "Refusé au Salon officiel, le tableau a été montré au « Salon des refusés ».",
+        wiki: "Le Déjeuner sur l'herbe",
+      },
+    ],
+  },
+  {
     id: "sport",
     title: "À fond le sport !",
     theme: "Sport",
+    level: "Facile",
     questions: [
       {
         q: "Combien de joueurs une équipe de football aligne-t-elle sur le terrain ?",
@@ -1054,6 +1567,7 @@ const QUIZZES = [
     id: "sport-2",
     title: "Champions et records",
     theme: "Sport",
+    level: "Moyen",
     questions: [
       {
         q: "Quel pays a remporté la Coupe du monde de football en 2018 ?",
@@ -1134,6 +1648,94 @@ const QUIZZES = [
         answer: "Le bowling",
         fact: "Un strike consiste à faire tomber les 10 quilles dès le premier lancer.",
         wiki: "Bowling",
+      },
+    ],
+  },
+  {
+    id: "sport-3",
+    title: "Pour les vrais mordus",
+    theme: "Sport",
+    level: "Difficile",
+    questions: [
+      {
+        q: "Combien de joueurs une équipe de volley-ball aligne-t-elle sur le terrain ?",
+        options: ["5", "6", "7", "9"],
+        answer: "6",
+        fact: "Le volley-ball a été inventé en 1895 aux États-Unis par William G. Morgan.",
+        wiki: "Volley-ball",
+      },
+      {
+        q: "Dans quel pays se déroulaient les Jeux olympiques antiques ?",
+        options: ["En Italie", "En Égypte", "En Grèce", "En Turquie"],
+        answer: "En Grèce",
+        fact: "Ils avaient lieu à Olympie, à partir de 776 av. J.-C. selon la tradition.",
+        wiki: "Jeux olympiques antiques",
+      },
+      {
+        q: "Quelle est la longueur d’un bassin olympique ?",
+        options: ["25 m", "33 m", "50 m", "100 m"],
+        answer: "50 m",
+        fact: "Les compétitions en petit bassin se nagent, elles, dans 25 mètres.",
+        wiki: "Piscine olympique",
+      },
+      {
+        q: "Quel pays a remporté la première Coupe du monde de football, en 1930 ?",
+        options: ["Le Brésil", "L’Argentine", "L’Italie", "L’Uruguay"],
+        answer: "L’Uruguay",
+        fact: "Pays organisateur, l’Uruguay a battu l’Argentine en finale, 4 à 2.",
+        wiki: "Coupe du monde de football 1930",
+      },
+      {
+        q: "Quel pilote a égalé en 2020 le record de sept titres de champion du monde de Formule 1 ?",
+        options: [
+          "Ayrton Senna",
+          "Lewis Hamilton",
+          "Alain Prost",
+          "Sebastian Vettel",
+        ],
+        answer: "Lewis Hamilton",
+        fact: "Il partage ce record avec Michael Schumacher.",
+        wiki: "Lewis Hamilton",
+      },
+      {
+        q: "Au tennis, comment appelle-t-on un score de 40 partout ?",
+        options: ["L’avantage", "Le jeu blanc", "L’égalité", "Le tie-break"],
+        answer: "L’égalité",
+        fact: "Il faut alors marquer deux points de suite pour gagner le jeu.",
+        wiki: "Tennis",
+      },
+      {
+        q: "À quelle hauteur se trouve un panier de basket ?",
+        options: ["2,75 m", "3,05 m", "3,25 m", "3,50 m"],
+        answer: "3,05 m",
+        fact: "Soit 10 pieds, la hauteur choisie par l’inventeur du jeu, James Naismith, en 1891.",
+        wiki: "Basket-ball",
+      },
+      {
+        q: "Dans quel sport se dispute la Ryder Cup ?",
+        options: ["Le golf", "Le tennis", "La voile", "Le polo"],
+        answer: "Le golf",
+        fact: "Elle oppose tous les deux ans l’Europe aux États-Unis.",
+        wiki: "Ryder Cup",
+      },
+      {
+        q: "Quel pays a remporté le plus de Coupes du monde de rugby à XV ?",
+        options: [
+          "La Nouvelle-Zélande",
+          "L’Australie",
+          "L’Angleterre",
+          "L’Afrique du Sud",
+        ],
+        answer: "L’Afrique du Sud",
+        fact: "Les Springboks ont gagné en 1995, 2007, 2019 et 2023.",
+        wiki: "Coupe du monde de rugby à XV",
+      },
+      {
+        q: "Combien de temps dure un round en boxe anglaise professionnelle masculine ?",
+        options: ["2 minutes", "3 minutes", "4 minutes", "5 minutes"],
+        answer: "3 minutes",
+        fact: "Chaque round est suivi d’une minute de repos.",
+        wiki: "Boxe anglaise",
       },
     ],
   },

@@ -180,7 +180,7 @@ function renderThemes() {
 // `title` remplace le titre simple, par exemple par un bouton.
 const quizMeta = (q, title = esc(q.title)) =>
   `<div class="quiz-meta"><span class="tag">${esc(q.theme)}</span>` +
-  `<span class="quiz-count">${plural(q.questions.length, "question")}</span></div>` +
+  `<span class="quiz-count">${plural(q.questions.length, "question")}${q.level ? ` · ${esc(q.level)}` : ""}</span></div>` +
   `<h3>${title}</h3>`;
 
 const communityCard = (q) =>

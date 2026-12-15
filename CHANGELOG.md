@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 19:37 — Six nouveaux quiz et niveaux de difficulté
+
+- Un troisième quiz par thème, plus exigeant : « Pour les fins connaisseurs », « Énigmes du passé », « Défis scientifiques », « Le tour du monde expert », « Chefs-d’œuvre et créateurs » et « Pour les vrais mordus ». Le site compte désormais 18 quiz et 180 questions, toutes avec une explication et un lien Wikipédia.
+- Chaque quiz préconçu a un niveau (Facile, Moyen ou Difficile), affiché sur sa carte à côté du nombre de questions.
+- Les tests vérifient que chaque thème propose un quiz de chaque niveau, et qu’aucune question n’est en double.
+
 ### 2026-12-15 à 19:34 — Accessibilité et brouillons protégés
 
 - Les cartes des thèmes sont désormais de vrais boutons, et les quiz proposés au choix d’un thème ont un titre-bouton qui couvre toute la carte : les lecteurs d’écran les annoncent correctement, et la navigation au clavier fonctionne sans code spécial.

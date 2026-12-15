@@ -1,4 +1,6 @@
 // Données des thèmes et des quiz préconçus.
+// THEME_INFO est la seule liste des thèmes : cartes de l’accueil (avec leur
+// couleur), filtre et formulaire de création en sont tirés.
 // Ajoutez ou modifiez des questions ici : chaque question a un énoncé (q),
 // des choix (options), la bonne réponse (answer, identique à l’un des choix)
 // une explication (fact) et, en option, le sujet à chercher sur Wikipédia (wiki).

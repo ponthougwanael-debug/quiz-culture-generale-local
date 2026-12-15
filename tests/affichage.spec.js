@@ -35,3 +35,54 @@ test("les polices du site sont chargées depuis le site lui-même", async ({
   // « 100 % local » : aucune requête vers un autre site (Google Fonts, etc.).
   expect(requetesExternes).toEqual([]);
 });
+
+test("aucun style en ligne bloqué par la politique de sécurité pendant une partie", async ({
+  page,
+}) => {
+  const erreurs = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") erreurs.push(m.text());
+  });
+  await page.goto("/");
+  await page.locator('.theme-card[data-theme="Sciences"]').click();
+  await page.locator("#play-view .quiz-card").first().click();
+  await page.locator(".answer-option").first().click();
+  await page.locator("#next").click();
+  // La barre de progression et les couleurs des thèmes sont bien appliquées.
+  await expect(page.locator(".progress-fill")).toHaveAttribute(
+    "style",
+    "width: 10%;",
+  );
+  await page.locator("#quit").click();
+  await expect(page.locator(".theme-card").first()).toHaveCSS(
+    "background-color",
+    "rgb(232, 230, 255)",
+  );
+  expect(erreurs).toEqual([]);
+});
+
+test("les listes de thèmes reprennent les thèmes de data.js", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const themes = await page.evaluate(() => THEME_INFO.map((t) => t.name));
+  await expect(page.locator("#community-theme option")).toHaveText([
+    "Tous les thèmes",
+    ...themes,
+  ]);
+  await expect(page.locator("#quiz-theme option")).toHaveText(themes);
+});
+
+test("un nouveau message repart pour une durée complète", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.evaluate(() => showToast("Premier"));
+  await page.clock.runFor(2000);
+  await page.evaluate(() => showToast("Second"));
+  // L'ancienne minuterie ne doit pas masquer le second message trop tôt.
+  await page.clock.runFor(1000);
+  await expect(page.locator("#toast")).toHaveClass(/show/);
+  await expect(page.locator("#toast")).toHaveText("Second");
+  await page.clock.runFor(2000);
+  await expect(page.locator("#toast")).not.toHaveClass(/show/);
+});

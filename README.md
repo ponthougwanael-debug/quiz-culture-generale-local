@@ -9,10 +9,11 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 ## Organisation des fichiers
 
 - `index.html` : structure de la page.
-- `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions.
+- `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions. La liste des thèmes (nom, icône, couleur) n’est écrite qu’ici : les cartes de l’accueil, le filtre et le formulaire de création s’en servent.
 - `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
+- `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
 - `tests/` : tests automatiques (voir « Tests » ci-dessous).
 
@@ -46,19 +47,61 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
 - Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
+- Export des quiz créés dans un fichier, et import de ce fichier dans un autre navigateur ou sur un autre appareil.
 - Mise en page adaptée aux mobiles.
 
-Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
+Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
+
+## Mise en ligne
+
+Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.ponthou-gwanael.workers.dev
+
+- Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
+- `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css` et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 
 ## Sécurité et limites
 
 Le projet est une application statique exécutée dans le navigateur : il n’y a ni serveur ni authentification. Les données de `localStorage` peuvent être modifiées par l’utilisateur et ne doivent pas être considérées comme fiables. Les protections côté client réduisent certains risques, mais ne remplacent pas une validation côté serveur pour une future version en ligne avec comptes ou partage de quiz.
 
-Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
+Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur. La politique CSP interdit les styles en ligne (attributs `style="…"` dans le HTML) : les styles vont dans `styles.css`, et les rares valeurs calculées (largeur de la barre de progression, couleur des thèmes) sont posées en JavaScript via `element.style`, ce que la politique autorise.
 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 18:24 — Prévisualisation des pull requests sur Cloudflare
+
+- Correction : la construction de prévisualisation que Cloudflare lance pour chaque pull request échouait. Sa commande (`wrangler preview`) exige un bloc `previews` dans `wrangler.jsonc`, même vide ; il est ajouté.
+- Cause trouvée dans le journal de construction Cloudflare. Vérifié en local que la configuration reste valide pour la mise en ligne (`wrangler deploy` et `wrangler versions upload` en simulation) ; la commande `wrangler preview` elle-même ne peut être essayée que chez Cloudflare.
+
+### 2026-12-15 à 18:08 — Configuration de la mise en ligne
+
+- Ajout de `wrangler.jsonc`, la configuration Cloudflare, désormais enregistrée dans le dépôt au lieu d’être générée automatiquement à chaque déploiement.
+- Ajout de `.assetsignore` : les tests, le README, `CLAUDE.md`, `package.json` et la configuration des outils ne sont plus mis en ligne avec le site (ils étaient jusqu’ici publiés et lisibles à côté du site).
+- Ajout d’une section « Mise en ligne » dans ce README.
+- Vérifié en lançant le site localement avec l’outil de Cloudflare (`wrangler dev`) : les pages du site s’affichent, les en-têtes de sécurité de `_headers` sont bien envoyés, et les fichiers de travail (`tests/`, `README.md`, `node_modules/`, `.git/`…) répondent « introuvable ».
+- `.assetsignore` s’exclut lui-même explicitement (Cloudflare ne le publie de toute façon pas) : sans cela, le nouveau test échouait sur GitHub.
+- 2 nouveaux tests : tout fichier du dépôt qui n’appartient pas au site doit être exclu de la mise en ligne, et la configuration Cloudflare doit rester celle d’un site statique.
+
+### 2026-12-15 à 16:18 — Export et import des quiz
+
+- Nouveau lien « Exporter mes quiz » dans le coin de la communauté : il télécharge un fichier `quizorama-mes-quiz-AAAA-MM-JJ.json` contenant tous les quiz créés sur l’appareil. Rien n’est envoyé sur Internet : le fichier est fabriqué dans le navigateur.
+- Nouveau lien « Importer un fichier » : il ajoute les quiz d’un fichier exporté, en tête de liste. Pratique pour sauvegarder ses quiz, les passer sur un autre appareil ou les partager avec quelqu’un.
+- Un quiz déjà présent (mêmes titre, thème et questions) n’est pas ajouté une seconde fois.
+- Un fichier vient de l’extérieur : seuls les champs connus sont gardés, les textes sont nettoyés et vérifiés avec les mêmes limites que le formulaire (longueurs, thème existant, 20 questions au plus, 3 ou 4 réponses distinctes). Les quiz qui ne les respectent pas sont ignorés et comptés dans le message affiché. Les fichiers de plus de 2 Mo sont refusés.
+- Un identifiant déjà utilisé, ou celui d’un quiz préconçu, est remplacé, pour qu’un quiz importé ne récupère pas le meilleur score d’un autre.
+- Les identifiants des nouveaux quiz sont désormais uniques même s’ils sont créés dans la même milliseconde.
+- Vérifié par 7 nouveaux tests (aller-retour export puis import sur un navigateur vierge, doublons, identifiants, fichiers invalides ou malveillants, recherche vidée après import) et par une vérification visuelle sur ordinateur et sur mobile.
+
+### 2026-12-15 à 15:47 — Nettoyage du code
+
+- `app.js` réorganisé en sections (outils, stockage, scores, accueil, partie, navigation, formulaire) et débarrassé des répétitions : une seule fonction pour écrire dans le stockage du navigateur, une seule pour rendre une carte activable au clavier, des gabarits HTML découpés en petits morceaux lisibles au lieu de lignes de plusieurs centaines de caractères.
+- La liste des thèmes n’est plus recopiée trois fois : le filtre et le formulaire de création sont remplis à partir de `data.js`, et la couleur de chaque carte de thème vient aussi de `data.js` (le champ `color` n’était pas utilisé jusqu’ici). Les listes de thèmes suivent désormais l’ordre de l’accueil ; « Histoire » est donc le thème proposé par défaut dans le formulaire.
+- Sécurité renforcée : plus aucun style en ligne dans le HTML généré, ce qui permet de retirer `'unsafe-inline'` de la politique de sécurité (`_headers`).
+- Correction : quand deux messages s’enchaînaient rapidement (par exemple deux suppressions), le second disparaissait trop tôt.
+- Aucun autre changement de comportement ou d’apparence. Vérifié par les 26 tests existants, et par 3 nouveaux tests (absence de style bloqué pendant une partie, listes de thèmes issues de `data.js`, durée des messages), qui échouent avec l’ancien code.
 
 ### 2026-12-15 à 15:25 — Polices locales et tests automatiques
 

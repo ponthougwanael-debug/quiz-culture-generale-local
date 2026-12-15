@@ -1,0 +1,17 @@
+// Configuration de l'hébergement sur Cloudflare (Workers, fichiers statiques).
+// Le site est servi tel quel depuis la racine du dépôt ; les fichiers de
+// travail (tests, documentation, outils) sont exclus par .assetsignore.
+// Les en-têtes de sécurité viennent du fichier _headers.
+{
+  "name": "quiz-culture-generale-local",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+  },
+  // Adresse *.workers.dev et adresses de prévisualisation des pull requests.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Requis par « wrangler preview », que Cloudflare lance pour chaque pull
+  // request afin d'en publier une version de prévisualisation.
+  "previews": {},
+}

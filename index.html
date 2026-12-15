@@ -134,8 +134,8 @@
         >La curiosité vous va si bien. <span class="footer-spark">✳</span></span
       ><span>Tout reste en local sur votre appareil.</span>
     </footer>
-    <dialog id="create-dialog">
-      <form id="create-form" method="dialog">
+    <dialog id="create-dialog" aria-labelledby="create-heading">
+      <form id="create-form">
         <button
           class="dialog-close"
           type="button"
@@ -145,10 +145,10 @@
           ×
         </button>
         <p class="eyebrow">À VOUS DE JOUER</p>
-        <h2>Créer un quiz</h2>
+        <h2 id="create-heading">Créer un quiz</h2>
         <p class="form-hint">
-          Une première question suffit pour commencer. Vous pourrez enrichir
-          votre quiz plus tard.
+          Une première question suffit pour commencer. Vous pourrez ajouter des
+          questions maintenant ou plus tard, en modifiant votre quiz.
         </p>
         <label for="quiz-title">Titre du quiz</label
         ><input
@@ -163,31 +163,25 @@
           <option>Sciences</option>
           <option>Géographie</option>
           <option>Arts &amp; culture</option>
-          <option>Sport</option></select
-        ><label for="question-text">Votre question</label
-        ><input
-          id="question-text"
-          maxlength="180"
-          placeholder="Ex. Quelle planète est surnommée la planète rouge ?"
-          required
-        /><label for="question-answer">Bonne réponse</label
-        ><input
-          id="question-answer"
-          maxlength="100"
-          placeholder="Ex. Mars"
-          required
-        /><label for="question-options"
-          >Autres réponses (séparées par des virgules)</label
-        ><input
-          id="question-options"
-          maxlength="200"
-          placeholder="Vénus, Jupiter, Mercure"
-          required
-        />
+          <option>Sport</option>
+        </select>
+        <div id="question-list"></div>
+        <button
+          class="button button-outline add-question"
+          type="button"
+          id="add-question"
+        >
+          ＋ Ajouter une question
+        </button>
+        <p class="form-error" id="form-error" role="alert"></p>
         <p class="form-hint">
           Votre quiz sera visible uniquement sur cet appareil.
         </p>
-        <button class="button button-dark form-submit" type="submit">
+        <button
+          class="button button-dark form-submit"
+          type="submit"
+          id="create-submit"
+        >
           Enregistrer mon quiz <span>↗</span>
         </button>
       </form>

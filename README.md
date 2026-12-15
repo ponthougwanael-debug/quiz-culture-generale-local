@@ -26,6 +26,7 @@ Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier -
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
+- Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
 - Mise en page adaptée aux mobiles.
 
@@ -39,14 +40,32 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 
 ## Historique des modifications
 
-### 2026-12-15 — Étape 3 : enrichissement du contenu
+Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 14:43 — Horodatage de l’historique
+
+- Ajout de l’heure à chaque entrée de cet historique, reprise de l’historique git pour les entrées existantes.
+- Les entrées ne sont plus numérotées « Étape N », pour éviter de confondre plusieurs séries d’étapes.
+- Ajout des deux entrées manquantes du 6 décembre (première version et liens Wikipédia), reconstituées d’après l’historique git.
+- Ajout d’un fichier `CLAUDE.md` qui demande à Claude de compléter cet historique à chaque modification.
+
+### 2026-12-15 à 14:39 — Quiz communautaires complets
+
+- Création de quiz de plusieurs questions (jusqu’à 20), avec ajout et retrait de questions dans le formulaire.
+- Explication facultative pour chaque question ; à défaut, la bonne réponse est rappelée.
+- Bouton « Modifier » sur chaque quiz créé : formulaire prérempli, ajout de questions possible plus tard.
+- Bouton « Supprimer », avec demande de confirmation ; le meilleur score associé est aussi effacé.
+- Le meilleur score est conservé si seuls le titre ou le thème changent, et effacé si les questions changent.
+- Correction : les messages d’erreur du formulaire s’affichaient derrière la fenêtre de création ; ils apparaissent désormais dans le formulaire, avec le numéro de la question concernée.
+
+### 2026-12-15 à 14:33 — Enrichissement du contenu
 
 - Passage de 20 à 120 questions : chaque quiz compte désormais 10 questions.
 - Un second quiz pour chaque thème, et nouveau thème « Culture générale » avec deux quiz.
 - Choix du quiz au sein d’un thème, utilisable au clavier ; la carte du thème indique le nombre de quiz et combien ont été joués.
 - Grille des thèmes réorganisée pour six thèmes (3 colonnes sur ordinateur, 2 sur mobile).
 
-### 2026-12-15 — Étape 2 : scores, mélange des réponses et corrections
+### 2026-12-15 à 14:24 — Scores, mélange des réponses et corrections
 
 - Meilleur score de chaque quiz enregistré dans le navigateur, affiché sur les cartes et sur l’écran de résultat (avec mention « Nouveau record ! »).
 - Ordre des réponses mélangé à chaque partie : la bonne réponse n’est plus devinable par sa position.
@@ -55,29 +74,38 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 - Liens Wikipédia de fin de partie orientés vers le sujet de chaque question (champ `wiki` dans `data.js`) plutôt que vers la réponse seule.
 - Les données du navigateur abîmées ou modifiées à la main sont ignorées au lieu de faire planter la section Communauté.
 
-### 2026-12-15 — Code lisible et données séparées
+### 2026-12-15 à 14:21 — Code lisible et données séparées
 
 - Mise en forme lisible de `app.js`, `styles.css` et `index.html` (auparavant compressés sur quelques lignes).
 - Déplacement des thèmes et des questions dans un nouveau fichier `data.js`.
 - Aucun changement de comportement ni d’apparence : vérifié par comparaison de captures d’écran avant et après, sur ordinateur et sur mobile.
 
-### 2026-12-06 — Étape 1 : recherche et filtres des quiz locaux
+### 2026-12-06 à 02:26 — Recherche et filtres des quiz locaux
 
 - Ajout d’un champ de recherche instantanée pour trouver les quiz créés localement par titre ou thème.
 - Ajout d’un filtre pour afficher tous les thèmes ou uniquement un thème choisi.
 - Affichage du nombre de résultats et d’un message clair en cas de recherche sans résultat.
 - Recherche et filtrage exécutés dans le navigateur ; aucun compte, serveur ou transmission de données ajoutés.
 
-### 2026-12-06 — Documentation et sécurité
+### 2026-12-06 à 02:21 — Documentation et sécurité
 
 - Ajout de cette section pour consigner les changements importants du projet.
 - Clarification des limites de sécurité d’une application sans serveur et du stockage local.
 - Documentation de l’usage des en-têtes de sécurité et de leurs limites selon l’hébergeur.
 - Précision que les recherches Wikipédia nécessitent une connexion Internet.
 
-### 2026-12-06 — Renforcement côté navigateur
+### 2026-12-06 à 02:16 — Renforcement côté navigateur
 
 - Remplacement des insertions HTML dynamiques pour réduire le risque d’injection XSS.
 - Contrôles et limites pour les quiz stockés localement, avec gestion des erreurs de stockage.
 - Liens Wikipédia configurés sur une adresse HTTPS fixe, avec paramètres encodés et attributs `noopener noreferrer`.
 - Ajout d’en-têtes de sécurité pour les hébergeurs statiques compatibles.
+
+### 2026-12-06 à 02:10 — Liens Wikipédia
+
+- Ajout, sur l’écran de résultat, de liens de recherche Wikipédia pour approfondir les réponses.
+
+### 2026-12-06 à 02:07 — Première version
+
+- Création du site : quiz préconçus par thème, questions à choix multiples avec explications, score final.
+- Création de quiz « communautaires » enregistrés dans le navigateur.

@@ -83,6 +83,16 @@ function saveBestScore(quizId, newScore, total) {
   }
   return previous;
 }
+function deleteBestScore(quizId) {
+  const scores = getScores();
+  if (!(quizId in scores)) return;
+  delete scores[quizId];
+  try {
+    localStorage.setItem(SCORES_STORAGE, JSON.stringify(scores));
+  } catch {
+    // Stockage indisponible : rien à faire.
+  }
+}
 function bestScoreText(quizId) {
   const best = getBestScore(quizId);
   return best ? `Meilleur score : ${best.score} / ${best.total}` : "";
@@ -148,21 +158,22 @@ function renderCommunity() {
   communityGrid.innerHTML = filtered
     .map(
       (q) =>
-        `<article class="quiz-card" tabindex="0" role="button" data-id="${esc(q.id)}"><div class="quiz-meta"><span class="tag">${esc(q.theme)}</span><span class="quiz-count">${q.questions.length} question${q.questions.length > 1 ? "s" : ""}</span></div><h3>${esc(q.title)}</h3><p>${esc(bestScoreText(q.id) || "Créé sur cet appareil")}</p><span class="quiz-play">↗</span></article>`,
+        `<article class="quiz-card community-card" data-id="${esc(q.id)}"><div class="quiz-meta"><span class="tag">${esc(q.theme)}</span><span class="quiz-count">${q.questions.length} question${q.questions.length > 1 ? "s" : ""}</span></div><h3>${esc(q.title)}</h3><p>${esc(bestScoreText(q.id) || "Créé sur cet appareil")}</p><div class="card-actions"><button class="button button-dark card-play" type="button" data-action="play">Jouer <span>↗</span></button><button class="text-button" type="button" data-action="edit" aria-label="Modifier le quiz ${esc(q.title)}">Modifier</button><button class="text-button danger" type="button" data-action="delete" aria-label="Supprimer le quiz ${esc(q.title)}">Supprimer</button></div></article>`,
     )
     .join("");
-  communityGrid.querySelectorAll(".quiz-card").forEach((el) => {
-    const start = () =>
-      startQuiz(getCommunity().find((q) => q.id === el.dataset.id));
-    el.addEventListener("click", start);
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        start();
-      }
-    });
-  });
 }
+// Un seul écouteur pour tous les boutons des cartes communautaires.
+communityGrid.addEventListener("click", (e) => {
+  const button = e.target.closest("button[data-action]");
+  if (!button) return;
+  const quiz = getCommunity().find(
+    (q) => q.id === button.closest(".quiz-card").dataset.id,
+  );
+  if (!quiz) return;
+  if (button.dataset.action === "play") startQuiz(quiz);
+  else if (button.dataset.action === "edit") openEditor(quiz);
+  else if (button.dataset.action === "delete") deleteQuiz(quiz);
+});
 function showTheme(theme) {
   const available = QUIZZES.filter((q) => q.theme === theme);
   if (available.length === 1) {
@@ -299,63 +310,187 @@ function showToast(text) {
   t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2600);
 }
-document.querySelector("#create-open").onclick = () => dialog.showModal();
+// ---------------------------------------------------------------------------
+// Création, modification et suppression des quiz communautaires
+// ---------------------------------------------------------------------------
+const MAX_QUESTIONS = 20;
+const createForm = document.querySelector("#create-form"),
+  questionList = document.querySelector("#question-list"),
+  addQuestionButton = document.querySelector("#add-question"),
+  formError = document.querySelector("#form-error");
+let editingId = null,
+  fieldCounter = 0;
+
+function lower(text) {
+  return text.toLocaleLowerCase("fr");
+}
+// Découpe les autres réponses, retire les vides, les doublons et la bonne
+// réponse (sans tenir compte des majuscules).
+function parseDistractors(raw, answer) {
+  return raw
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .filter(
+      (x, i, list) =>
+        lower(x) !== lower(answer) &&
+        list.findIndex((y) => lower(y) === lower(x)) === i,
+    );
+}
+const defaultFact = (answer) => `La bonne réponse est : ${answer}`;
+
+function addQuestionBlock(question = null) {
+  const n = ++fieldCounter;
+  const answer = question?.answer ?? "";
+  const others = question
+    ? question.options.filter((o) => o !== question.answer).join(", ")
+    : "";
+  const fact =
+    question && question.fact !== defaultFact(question.answer)
+      ? question.fact
+      : "";
+  const block = document.createElement("fieldset");
+  block.className = "question-block";
+  block.innerHTML = `<legend></legend><button class="text-button remove-question" type="button">Retirer</button><label for="q-text-${n}">Votre question</label><input id="q-text-${n}" class="q-text" maxlength="180" placeholder="Ex. Quelle planète est surnommée la planète rouge ?" required><label for="q-answer-${n}">Bonne réponse</label><input id="q-answer-${n}" class="q-answer" maxlength="100" placeholder="Ex. Mars" required><label for="q-options-${n}">Autres réponses (séparées par des virgules)</label><input id="q-options-${n}" class="q-options" maxlength="200" placeholder="Vénus, Jupiter, Mercure" required><label for="q-fact-${n}">Explication <span class="optional">(facultative)</span></label><input id="q-fact-${n}" class="q-fact" maxlength="220" placeholder="Ex. Sa poussière riche en fer lui donne sa couleur.">`;
+  // Valeurs posées via .value : pas d'injection de HTML possible.
+  block.querySelector(".q-text").value = question?.q ?? "";
+  block.querySelector(".q-answer").value = answer;
+  block.querySelector(".q-options").value = others;
+  block.querySelector(".q-fact").value = fact ?? "";
+  block.querySelector(".remove-question").addEventListener("click", () => {
+    block.remove();
+    updateQuestionBlocks();
+    questionList.querySelector(".q-text")?.focus();
+  });
+  questionList.append(block);
+  updateQuestionBlocks();
+  return block;
+}
+// Renumérote les questions et n'affiche « Retirer » que s'il en reste plusieurs.
+function updateQuestionBlocks() {
+  const blocks = [...questionList.querySelectorAll(".question-block")];
+  blocks.forEach((block, i) => {
+    block.querySelector("legend").textContent = `Question ${i + 1}`;
+    block.querySelector(".remove-question").hidden = blocks.length === 1;
+    block
+      .querySelector(".remove-question")
+      .setAttribute("aria-label", `Retirer la question ${i + 1}`);
+  });
+  addQuestionButton.hidden = blocks.length >= MAX_QUESTIONS;
+}
+function openEditor(quiz = null) {
+  editingId = quiz?.id ?? null;
+  createForm.reset();
+  formError.textContent = "";
+  questionList.innerHTML = "";
+  document.querySelector("#create-heading").textContent = quiz
+    ? "Modifier le quiz"
+    : "Créer un quiz";
+  document.querySelector("#create-submit").firstChild.textContent = quiz
+    ? "Enregistrer les modifications "
+    : "Enregistrer mon quiz ";
+  if (quiz) {
+    document.querySelector("#quiz-title").value = quiz.title;
+    document.querySelector("#quiz-theme").value = quiz.theme;
+    quiz.questions.forEach((q) => addQuestionBlock(q));
+  } else addQuestionBlock();
+  dialog.showModal();
+}
+function showFormError(message, field) {
+  formError.textContent = message;
+  field?.focus();
+}
+function saveCommunity(list) {
+  try {
+    localStorage.setItem(STORAGE, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function deleteQuiz(quiz) {
+  if (
+    !confirm(
+      `Supprimer le quiz « ${quiz.title} » ? Cette action est définitive.`,
+    )
+  )
+    return;
+  if (!saveCommunity(getCommunity().filter((q) => q.id !== quiz.id))) {
+    showToast("Impossible de modifier les données de ce navigateur.");
+    return;
+  }
+  deleteBestScore(quiz.id);
+  renderCommunity();
+  showToast("Le quiz a été supprimé.");
+}
+
+document.querySelector("#create-open").onclick = () => openEditor();
 document.querySelector("#create-close").onclick = () => dialog.close();
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) dialog.close();
 });
+addQuestionButton.addEventListener("click", () => {
+  addQuestionBlock().querySelector(".q-text").focus();
+});
 communitySearch.addEventListener("input", renderCommunity);
 communityTheme.addEventListener("change", renderCommunity);
-document.querySelector("#create-form").addEventListener("submit", (e) => {
+createForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  formError.textContent = "";
   const title = document.querySelector("#quiz-title").value.trim(),
     theme = document.querySelector("#quiz-theme").value,
-    question = document.querySelector("#question-text").value.trim(),
-    answer = document.querySelector("#question-answer").value.trim(),
-    distractors = document
-      .querySelector("#question-options")
-      .value.split(",")
-      .map((x) => x.trim())
-      .filter(Boolean)
-      // Retire les doublons et la bonne réponse (sans tenir compte des majuscules).
-      .filter(
-        (x, i, list) =>
-          x.toLocaleLowerCase("fr") !== answer.toLocaleLowerCase("fr") &&
-          list.findIndex(
-            (y) => y.toLocaleLowerCase("fr") === x.toLocaleLowerCase("fr"),
-          ) === i,
-      );
-  if (distractors.length < 2) {
-    showToast(
-      "Ajoutez au moins deux autres réponses, différentes de la bonne réponse.",
+    blocks = [...questionList.querySelectorAll(".question-block")],
+    questions = [];
+  if (!title)
+    return showFormError(
+      "Donnez un titre à votre quiz.",
+      document.querySelector("#quiz-title"),
     );
-    return;
+  for (const [i, block] of blocks.entries()) {
+    const field = (cls) => block.querySelector(cls),
+      q = field(".q-text").value.trim(),
+      answer = field(".q-answer").value.trim(),
+      distractors = parseDistractors(field(".q-options").value, answer),
+      fact = field(".q-fact").value.trim();
+    if (!q)
+      return showFormError(
+        `Question ${i + 1} : écrivez la question.`,
+        field(".q-text"),
+      );
+    if (!answer)
+      return showFormError(
+        `Question ${i + 1} : indiquez la bonne réponse.`,
+        field(".q-answer"),
+      );
+    if (distractors.length < 2)
+      return showFormError(
+        `Question ${i + 1} : ajoutez au moins deux autres réponses, différentes de la bonne réponse.`,
+        field(".q-options"),
+      );
+    questions.push({
+      q,
+      options: [answer, ...distractors.slice(0, 3)],
+      answer,
+      fact: fact || defaultFact(answer),
+    });
   }
-  const options = [answer, ...distractors.slice(0, 3)];
-  const qs = getCommunity();
-  qs.unshift({
-    id: `local-${Date.now()}`,
-    title,
-    theme,
-    questions: [
-      {
-        q: question,
-        options,
-        answer,
-        fact: `La bonne réponse est : ${answer}`,
-      },
-    ],
-  });
-  try {
-    localStorage.setItem(STORAGE, JSON.stringify(qs));
-  } catch {
-    showToast("Impossible d’enregistrer dans ce navigateur.");
-    return;
-  }
-  e.target.reset();
+  const list = getCommunity();
+  const existing = list.find((q) => q.id === editingId);
+  if (existing) {
+    // Si les questions changent, l'ancien meilleur score n'a plus de sens.
+    if (JSON.stringify(existing.questions) !== JSON.stringify(questions))
+      deleteBestScore(existing.id);
+    Object.assign(existing, { title, theme, questions });
+  } else list.unshift({ id: `local-${Date.now()}`, title, theme, questions });
+  if (!saveCommunity(list))
+    return showFormError("Impossible d’enregistrer dans ce navigateur.");
   dialog.close();
   renderCommunity();
-  showToast("Votre quiz a bien été enregistré sur cet appareil.");
+  showToast(
+    existing
+      ? "Vos modifications ont été enregistrées."
+      : "Votre quiz a bien été enregistré sur cet appareil.",
+  );
   document.querySelector("#communaute").scrollIntoView({ behavior: "smooth" });
 });
 renderThemes();

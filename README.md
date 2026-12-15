@@ -6,6 +6,18 @@ Une première version fonctionnelle d’un site de quiz en français, sans compt
 
 Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilation n’est nécessaire. Les liens vers Wikipédia nécessitent une connexion Internet ; les fonctionnalités principales restent locales.
 
+## Organisation des fichiers
+
+- `index.html` : structure de la page.
+- `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions.
+- `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
+- `styles.css` : mise en forme.
+- `_headers` : en-têtes de sécurité pour l’hébergement.
+
+`data.js` doit être chargé avant `app.js` dans `index.html`.
+
+Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier --write .`
+
 ## Fonctionnalités
 
 - Quiz préconçus sur l’histoire, les sciences, la géographie, les arts et la culture, et le sport.
@@ -24,6 +36,12 @@ Le projet est une application statique exécutée dans le navigateur : il n’y 
 Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
 
 ## Historique des modifications
+
+### 2026-12-15 — Code lisible et données séparées
+
+- Mise en forme lisible de `app.js`, `styles.css` et `index.html` (auparavant compressés sur quelques lignes).
+- Déplacement des thèmes et des questions dans un nouveau fichier `data.js`.
+- Aucun changement de comportement ni d’apparence : vérifié par comparaison de captures d’écran avant et après, sur ordinateur et sur mobile.
 
 ### 2026-12-06 — Étape 1 : recherche et filtres des quiz locaux
 

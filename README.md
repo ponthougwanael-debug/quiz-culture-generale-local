@@ -20,7 +20,7 @@ Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier -
 
 ## Fonctionnalités
 
-- Quiz préconçus sur l’histoire, les sciences, la géographie, les arts et la culture, et le sport.
+- 12 quiz préconçus de 10 questions (120 questions), deux par thème : culture générale, histoire, sciences, géographie, arts et culture, sport.
 - Questions à choix multiples, explications, progression et résultat final.
 - Ordre des réponses mélangé à chaque partie.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
@@ -38,6 +38,13 @@ Le projet est une application statique exécutée dans le navigateur : il n’y 
 Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
 
 ## Historique des modifications
+
+### 2026-12-15 — Étape 3 : enrichissement du contenu
+
+- Passage de 20 à 120 questions : chaque quiz compte désormais 10 questions.
+- Un second quiz pour chaque thème, et nouveau thème « Culture générale » avec deux quiz.
+- Choix du quiz au sein d’un thème, utilisable au clavier ; la carte du thème indique le nombre de quiz et combien ont été joués.
+- Grille des thèmes réorganisée pour six thèmes (3 colonnes sur ordinateur, 2 sur mobile).
 
 ### 2026-12-15 — Étape 2 : scores, mélange des réponses et corrections
 

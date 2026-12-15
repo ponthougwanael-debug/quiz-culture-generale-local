@@ -1044,3 +1044,8 @@ fillThemeSelects();
 renderThemes();
 renderCommunity();
 openSharedLink();
+
+// Copie du site sur l'appareil pour jouer hors connexion (sw.js). Ignoré
+// quand la page est ouverte directement depuis le disque (file://).
+if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+  navigator.serviceWorker.register("sw.js").catch(() => {});

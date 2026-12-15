@@ -2,6 +2,13 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 19:42 — Application installable et hors connexion
+
+- Le site peut s’installer comme une application : « Ajouter à l’écran d’accueil » sur téléphone, ou icône d’installation dans la barre d’adresse sur ordinateur. Il s’ouvre alors en plein écran, avec son nom et l’icône « Q » (nouveaux fichiers `manifest.webmanifest`, `icon-192.png`, `icon-512.png` et `icon-maskable-512.png`, tirés de `favicon.svg`).
+- Après une première visite, le site fonctionne sans connexion (métro, avion…) : un service worker (`sw.js`) garde une copie des fichiers sur l’appareil. En ligne, c’est toujours la dernière version publiée qui s’affiche, et la copie se met à jour au passage. Seuls les liens vers Wikipédia demandent une connexion.
+- Rien ne change à l’ouverture directe de `index.html` depuis le disque : le service worker n’est utilisé que sur le site en ligne.
+- Nouveaux tests (`tests/hors-ligne.spec.js`) : le site est rechargé et un quiz joué avec la connexion coupée, après vérification que ce test échoue sans le service worker.
+
 ### 2026-12-15 à 19:39 — Questions au hasard et mode chrono
 
 - Nouveau bloc « Questions au hasard » sous les thèmes : 10 questions tirées parmi les 180 des quiz préconçus, tous thèmes mélangés, différentes à chaque partie (y compris en cliquant sur « Rejouer »). On peut se limiter à un niveau (Facile, Moyen ou Difficile) ; le thème de chaque question reste affiché pendant la partie.

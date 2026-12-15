@@ -15,6 +15,11 @@ const SITE = [
   "favicon.svg",
   "apple-touch-icon.png",
   "apercu-partage.png",
+  "manifest.webmanifest", // application installable
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "sw.js", // fonctionnement hors connexion
   "_headers", // lu par Cloudflare pour les en-têtes de sécurité
 ];
 const estDuSite = (f) => SITE.includes(f) || f.startsWith("fonts/");

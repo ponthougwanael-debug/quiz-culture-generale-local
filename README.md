@@ -15,6 +15,8 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `favicon.svg` et `apple-touch-icon.png` : icône du site (onglet du navigateur et écran d’accueil des téléphones), reprenant le « Q » du logo.
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png` et `icon-maskable-512.png` : description de l’application installable (nom, couleurs, icônes).
+- `sw.js` : service worker qui garde une copie du site sur l’appareil pour qu’il fonctionne sans connexion. Si un fichier du site est ajouté ou renommé, mettre à jour sa liste `FILES` (un test vérifie que chaque fichier listé existe).
 - `apercu-partage.png` : image affichée quand le lien du site est partagé (messageries, réseaux sociaux), au format 1200 × 630.
 - `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
 - `tests/` : tests automatiques (voir « Tests » ci-dessous).
@@ -55,6 +57,7 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Partage d’un quiz créé par un simple lien : la personne qui l’ouvre peut y jouer tout de suite, puis l’ajouter à ses quiz. Le quiz est contenu dans le lien lui-même : aucun serveur ne le reçoit ni ne le stocke.
 - Export des quiz créés dans un fichier, et import de ce fichier dans un autre navigateur ou sur un autre appareil.
 - Mise en page adaptée aux mobiles.
+- Installable comme une application (« Ajouter à l’écran d’accueil » sur téléphone, icône d’installation dans la barre d’adresse sur ordinateur) et utilisable sans connexion après une première visite.
 
 Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
 
@@ -64,7 +67,7 @@ Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://qui
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
-- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
 - **Si l’adresse du site change** (nouveau sous-domaine ou nom de domaine), mettre à jour l’adresse complète dans les balises d’aperçu en tête de `index.html` (`canonical`, `og:url`, `og:image`) : les messageries exigent une adresse complète pour afficher l’image.
 - Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 

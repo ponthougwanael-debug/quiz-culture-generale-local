@@ -77,6 +77,7 @@ Chaque modification du projet ajoute une entrée en tête de cette liste, avec l
 - Ajout de `.assetsignore` : les tests, le README, `CLAUDE.md`, `package.json` et la configuration des outils ne sont plus mis en ligne avec le site (ils étaient jusqu’ici publiés et lisibles à côté du site).
 - Ajout d’une section « Mise en ligne » dans ce README.
 - Vérifié en lançant le site localement avec l’outil de Cloudflare (`wrangler dev`) : les pages du site s’affichent, les en-têtes de sécurité de `_headers` sont bien envoyés, et les fichiers de travail (`tests/`, `README.md`, `node_modules/`, `.git/`…) répondent « introuvable ».
+- `.assetsignore` s’exclut lui-même explicitement (Cloudflare ne le publie de toute façon pas) : sans cela, le nouveau test échouait sur GitHub.
 - 2 nouveaux tests : tout fichier du dépôt qui n’appartient pas au site doit être exclu de la mise en ligne, et la configuration Cloudflare doit rester celle d’un site statique.
 
 ### 2026-12-15 à 16:18 — Export et import des quiz

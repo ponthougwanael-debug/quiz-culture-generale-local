@@ -1,6 +1,7 @@
 # Fichiers du dépôt à NE PAS mettre en ligne (syntaxe de .gitignore).
 # Seuls index.html, app.js, data.js, styles.css et fonts/ sont publiés ;
 # _headers est lu par Cloudflare sans être publié.
+.assetsignore
 .git
 .github
 .gitignore

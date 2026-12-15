@@ -49,6 +49,7 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
 - Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
+- Partage d’un quiz créé par un simple lien : la personne qui l’ouvre peut y jouer tout de suite, puis l’ajouter à ses quiz. Le quiz est contenu dans le lien lui-même : aucun serveur ne le reçoit ni ne le stocke.
 - Export des quiz créés dans un fichier, et import de ce fichier dans un autre navigateur ou sur un autre appareil.
 - Mise en page adaptée aux mobiles.
 
@@ -73,6 +74,16 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 18:52 — Partage d’un quiz par lien
+
+- Nouveau bouton « Partager » sur chaque quiz créé. Sur téléphone, il ouvre la fenêtre de partage du système (messageries, SMS…) ; sur ordinateur, il copie le lien, à coller où l’on veut.
+- Le quiz est contenu dans le lien lui-même, compressé, après le signe `#` : cette partie de l’adresse n’est jamais envoyée au serveur. Le site reste donc sans serveur ni base de données, et personne d’autre que les destinataires du lien ne voit le quiz.
+- En ouvrant le lien, on voit le titre, le thème et le nombre de questions, avec deux boutons : « Jouer » (sans rien enregistrer) et « Ajouter à mes quiz ». Après une partie, le bouton « Ajouter à mes quiz » garde aussi le score obtenu. Un quiz déjà présent n’est pas ajouté deux fois.
+- Le quiz est retiré de l’adresse dès l’ouverture : recharger la page ramène à l’accueil. Un lien collé alors que le site est déjà ouvert fonctionne aussi.
+- Un lien reçu vient de l’extérieur : il est vérifié exactement comme un fichier importé (mêmes limites que le formulaire), sa taille est plafonnée, et un lien abîmé ou invalide affiche simplement « Ce lien de quiz est invalide ou incomplet. ».
+- Les boutons des cartes passent à la ligne si la place manque.
+- Vérifié par 5 nouveaux tests (partage puis ouverture dans un navigateur vierge, doublons, lien collé, fenêtre de partage du téléphone, liens abîmés ou piégés) et par des captures d’écran sur ordinateur et sur mobile.
 
 ### 2026-12-15 à 18:45 — Description et aperçu de partage
 

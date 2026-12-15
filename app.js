@@ -189,6 +189,7 @@ const communityCard = (q) =>
   `<p>${esc(bestScoreText(q.id) || "Créé sur cet appareil")}</p>` +
   `<div class="card-actions">` +
   `<button class="button button-dark card-play" type="button" data-action="play">Jouer <span>↗</span></button>` +
+  `<button class="text-button" type="button" data-action="share" aria-label="Partager le quiz ${esc(q.title)}">Partager</button>` +
   `<button class="text-button" type="button" data-action="edit" aria-label="Modifier le quiz ${esc(q.title)}">Modifier</button>` +
   `<button class="text-button danger" type="button" data-action="delete" aria-label="Supprimer le quiz ${esc(q.title)}">Supprimer</button>` +
   `</div></article>`;
@@ -230,7 +231,12 @@ communityGrid.addEventListener("click", (e) => {
   const id = button.closest(".quiz-card").dataset.id;
   const quiz = getCommunity().find((q) => q.id === id);
   if (!quiz) return;
-  const actions = { play: startQuiz, edit: openEditor, delete: deleteQuiz };
+  const actions = {
+    play: startQuiz,
+    share: shareQuiz,
+    edit: openEditor,
+    delete: deleteQuiz,
+  };
   actions[button.dataset.action]?.(quiz);
 });
 communitySearch.addEventListener("input", renderCommunity);
@@ -362,10 +368,14 @@ function wikipediaLink(question) {
 function renderResult() {
   const total = current.questions.length,
     percent = Math.round((score / total) * 100),
-    previous = saveBestScore(current.id, score, total),
+    // Un quiz reçu par lien n'est pas enregistré : son score non plus.
+    previous = current.shared ? null : saveBestScore(current.id, score, total),
     best = getBestScore(current.id);
   let recordText = "Premier score enregistré sur cet appareil.";
-  if (previous && score / total > previous.score / previous.total)
+  if (current.shared)
+    recordText =
+      "Ajoutez ce quiz à vos quiz pour le garder et enregistrer votre score.";
+  else if (previous && score / total > previous.score / previous.total)
     recordText = `Nouveau record ! Votre ancien meilleur score était de ${previous.score} / ${previous.total}.`;
   else if (previous)
     recordText = `Votre meilleur score : ${best.score} / ${best.total}.`;
@@ -378,9 +388,17 @@ function renderResult() {
     `<section class="result-wikipedia"><h2>Envie d’en savoir davantage ?</h2>` +
     `<p>Explorez les réponses sur Wikipédia :</p><ul>${current.questions.map(wikipediaLink).join("")}</ul></section>` +
     `<div class="result-actions"><button class="button button-dark" id="replay">Rejouer <span>↻</span></button>` +
+    (current.shared
+      ? `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button>`
+      : "") +
     `<button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
   $("#replay").onclick = () => startQuiz(current);
   $("#home").onclick = leavePlayView;
+  // Le score de la partie qui vient d'être jouée est gardé avec le quiz.
+  const playedScore = score;
+  $("#shared-save")?.addEventListener("click", (e) =>
+    saveSharedQuiz(current, e.currentTarget, playedScore),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -751,6 +769,154 @@ importFile.addEventListener("change", async () => {
   importFile.value = "";
 });
 
+// ---------------------------------------------------------------------------
+// Partage d'un quiz par lien
+// ---------------------------------------------------------------------------
+// Le quiz voyage dans le lien lui-même, après le « # » : cette partie de
+// l'adresse n'est jamais envoyée au serveur. Format : #quiz=1.<données>, où
+// les données sont le quiz en JSON, compressé puis encodé en base64url.
+const SHARE_PREFIX = "#quiz=";
+const SHARE_VERSION = "1";
+const MAX_SHARE_LENGTH = 30_000; // caractères dans le lien
+const MAX_SHARE_JSON = 200_000; // octets une fois décompressé
+
+function toBase64Url(bytes) {
+  let text = "";
+  for (const b of bytes) text += String.fromCharCode(b);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromBase64Url(text) {
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+
+async function encodeQuiz(quiz) {
+  const data = {
+    title: quiz.title,
+    theme: quiz.theme,
+    // L'explication par défaut est recalculée à l'arrivée : inutile de l'envoyer.
+    questions: quiz.questions.map(({ q, options, answer, fact }) =>
+      fact === defaultFact(answer)
+        ? { q, options, answer }
+        : { q, options, answer, fact },
+    ),
+  };
+  const stream = new Blob([JSON.stringify(data)])
+    .stream()
+    .pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  return `${SHARE_VERSION}.${toBase64Url(bytes)}`;
+}
+
+// Renvoie le quiz contenu dans un lien, vérifié comme un fichier importé,
+// ou null si le lien est abîmé, trop gros ou invalide.
+async function decodeQuiz(code) {
+  const [version, payload] = code.split(".");
+  if (version !== SHARE_VERSION || !payload || code.length > MAX_SHARE_LENGTH)
+    return null;
+  try {
+    const reader = new Blob([fromBase64Url(payload)])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"))
+      .getReader();
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      // Protection contre un lien qui se décompresserait en données énormes.
+      if (size > MAX_SHARE_JSON) {
+        reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const data = JSON.parse(await new Blob(chunks).text());
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    return cleanImportedQuiz({ ...data, id: "partage" });
+  } catch {
+    return null;
+  }
+}
+
+async function shareQuiz(quiz) {
+  const url =
+    location.href.split("#")[0] + SHARE_PREFIX + (await encodeQuiz(quiz));
+  if (url.length > MAX_SHARE_LENGTH)
+    return showToast(
+      "Ce quiz est trop long pour un lien : partagez-le plutôt par export.",
+    );
+  // Sur téléphone : la feuille de partage du système (messageries, etc.).
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: quiz.title,
+        text: `Un quiz Quizorama : « ${quiz.title} »`,
+        url,
+      });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return; // partage annulé
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast("Lien copié : collez-le pour partager ce quiz.");
+  } catch {
+    window.prompt("Copiez ce lien pour partager le quiz :", url);
+  }
+}
+
+// Ajoute un quiz reçu par lien aux quiz de l'appareil (sauf s'il y est déjà),
+// avec le score de la partie qui vient d'être jouée, le cas échéant.
+function saveSharedQuiz(quiz, button, playedScore = null) {
+  const list = getCommunity();
+  const { title, theme, questions } = quiz;
+  if (list.some((q) => sameQuiz(q, quiz))) {
+    showToast("Ce quiz est déjà dans vos quiz.");
+  } else {
+    const id = newQuizId();
+    if (!saveCommunity([{ id, title, theme, questions }, ...list]))
+      return showToast("Impossible d’enregistrer dans ce navigateur.");
+    if (playedScore !== null) saveBestScore(id, playedScore, questions.length);
+    showToast("Quiz ajouté à vos quiz.");
+  }
+  button.disabled = true;
+  button.textContent = "Dans vos quiz ✓";
+}
+
+function showSharedQuiz(quiz) {
+  quiz.shared = true;
+  showPlayView();
+  playView.innerHTML =
+    `<div class="play-top"><button class="text-button" id="back-home">← Retour à l’accueil</button>` +
+    `<span class="progress-label">QUIZ PARTAGÉ</span></div>` +
+    `<div class="result-card shared-card"><div class="result-icon">🎁</div>` +
+    `<p class="eyebrow">ON VOUS A PARTAGÉ UN QUIZ</p><h1>${esc(quiz.title)}</h1>` +
+    `<p>${esc(quiz.theme)} · ${plural(quiz.questions.length, "question")}</p>` +
+    `<p>Jouez-y tout de suite, ou ajoutez-le à vos quiz pour le retrouver sur cet appareil.</p>` +
+    `<div class="result-actions"><button class="button button-dark" id="shared-play">Jouer <span>↗</span></button>` +
+    `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button></div></div>`;
+  $("#back-home").onclick = leavePlayView;
+  $("#shared-play").onclick = () => startQuiz(quiz);
+  $("#shared-save").onclick = (e) => saveSharedQuiz(quiz, e.currentTarget);
+  scrollToTop();
+}
+
+// Ouvre le quiz d'un lien partagé, à l'arrivée sur le site ou si le lien
+// est collé dans la barre d'adresse alors que le site est déjà ouvert.
+async function openSharedLink() {
+  if (!location.hash.startsWith(SHARE_PREFIX)) return;
+  const code = location.hash.slice(SHARE_PREFIX.length);
+  // On retire le quiz de l'adresse : recharger la page ramène à l'accueil.
+  history.replaceState(null, "", location.href.split("#")[0]);
+  const quiz = await decodeQuiz(code);
+  if (!quiz) return showToast("Ce lien de quiz est invalide ou incomplet.");
+  showSharedQuiz(quiz);
+}
+window.addEventListener("hashchange", openSharedLink);
+
 $("#create-open").onclick = () => openEditor();
 $("#create-close").onclick = () => dialog.close();
 // Un clic sur le fond assombri ferme la fenêtre.
@@ -771,3 +937,4 @@ createForm.addEventListener("submit", (e) => {
 fillThemeSelects();
 renderThemes();
 renderCommunity();
+openSharedLink();

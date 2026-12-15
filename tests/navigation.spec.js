@@ -13,11 +13,9 @@ test("le logo ramène à l'accueil pendant une partie", async ({ page }) => {
   await expect(page.locator("#play-view")).toBeHidden();
 });
 
-test("le lien « Communauté » fonctionne pendant une partie", async ({
-  page,
-}) => {
+test("le lien « Mes quiz » fonctionne pendant une partie", async ({ page }) => {
   await ouvrirTheme(page, "Sciences");
-  await page.locator('a.nav-link[href="#communaute"]').click();
+  await page.locator('a.nav-link[href="#mes-quiz"]').click();
   await expect(page.locator("#community-grid")).toBeInViewport();
 });
 
@@ -52,4 +50,13 @@ test("« Retour à l'accueil » depuis l'écran de choix d'un thème", async ({
   await page.locator('.theme-card[data-theme="Sport"]').click();
   await page.locator("#back-home").click();
   await expect(page.locator("#theme-grid")).toBeVisible();
+});
+
+test("la section des quiz personnels s'appelle « Mes quiz »", async ({
+  page,
+}) => {
+  await expect(page.locator("a.nav-link").nth(1)).toHaveText("Mes quiz");
+  await expect(page.locator("#mes-quiz h2")).toHaveText("Mes quiz");
+  // L'ancien nom laissait croire à des quiz partagés entre tous les visiteurs.
+  await expect(page.locator("body")).not.toContainText(/communaut/i);
 });

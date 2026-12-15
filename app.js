@@ -135,7 +135,7 @@ function bestScoreText(quizId) {
 }
 
 // ---------------------------------------------------------------------------
-// Accueil : thèmes et quiz communautaires
+// Accueil : thèmes et « Mes quiz » (quiz créés ou reçus sur cet appareil)
 // ---------------------------------------------------------------------------
 const themeGrid = $("#theme-grid"),
   communityGrid = $("#community-grid"),
@@ -218,13 +218,13 @@ function renderCommunity() {
   } else {
     communityStatus.textContent = "";
     communityGrid.innerHTML = emptyState(
-      "Votre coin est encore tout neuf.",
-      "Créez un quiz maison pour le voir apparaître ici.",
+      "Aucun quiz pour l’instant.",
+      "Créez votre premier quiz, ou ouvrez un lien de quiz qu’on vous a partagé.",
     );
   }
 }
 
-// Un seul écouteur pour tous les boutons des cartes communautaires.
+// Un seul écouteur pour tous les boutons des cartes de « Mes quiz ».
 communityGrid.addEventListener("click", (e) => {
   const button = e.target.closest("button[data-action]");
   if (!button) return;
@@ -440,7 +440,7 @@ document.addEventListener("click", (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// Création, modification et suppression des quiz communautaires
+// Création, modification et suppression de « Mes quiz »
 // ---------------------------------------------------------------------------
 const MAX_QUESTIONS = 20;
 // Une question compte 3 ou 4 choix : la bonne réponse et 2 ou 3 autres.
@@ -603,7 +603,7 @@ function saveQuizFromForm() {
       ? "Vos modifications ont été enregistrées."
       : "Votre quiz a bien été enregistré sur cet appareil.",
   );
-  $("#communaute").scrollIntoView({ behavior: "smooth" });
+  $("#mes-quiz").scrollIntoView({ behavior: "smooth" });
 }
 
 function deleteQuiz(quiz) {
@@ -621,7 +621,7 @@ function deleteQuiz(quiz) {
 }
 
 // ---------------------------------------------------------------------------
-// Export et import des quiz communautaires (fichier JSON)
+// Export et import de « Mes quiz » (fichier JSON)
 // ---------------------------------------------------------------------------
 const EXPORT_FORMAT = "quizorama-quiz";
 const MAX_IMPORT_SIZE = 2_000_000; // octets

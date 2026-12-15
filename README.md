@@ -10,7 +10,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 
 - `index.html` : structure de la page.
 - `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions. La liste des thèmes (nom, icône, couleur) n’est écrite qu’ici : les cartes de l’accueil, le filtre et le formulaire de création s’en servent.
-- `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
+- `app.js` : logique de l’application (affichage, déroulement des quiz, « Mes quiz »).
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
@@ -33,7 +33,7 @@ npx playwright install chromium     # une seule fois : télécharge le navigateu
 npm test                            # lance tous les tests
 ```
 
-Les tests ouvrent le site dans Chromium, servi par `tests/serveur.js`, qui applique les en-têtes de `_headers` comme le ferait l’hébergeur. Ils vérifient notamment les données des quiz, le déroulement d’une partie, les scores, la navigation, les quiz communautaires et l’absence de blocage par la politique de sécurité.
+Les tests ouvrent le site dans Chromium, servi par `tests/serveur.js`, qui applique les en-têtes de `_headers` comme le ferait l’hébergeur. Ils vérifient notamment les données des quiz, le déroulement d’une partie, les scores, la navigation, « Mes quiz », le partage et l’absence de blocage par la politique de sécurité.
 
 `npm run serveur` lance ce même serveur pour essayer le site sur http://127.0.0.1:4173 avec les en-têtes de sécurité.
 
@@ -46,8 +46,8 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Ordre des réponses mélangé à chaque partie.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
-- Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
-- Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
+- Section « Mes quiz » : création de quiz personnels, qui restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
+- Quiz personnels de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
 - Partage d’un quiz créé par un simple lien : la personne qui l’ouvre peut y jouer tout de suite, puis l’ajouter à ses quiz. Le quiz est contenu dans le lien lui-même : aucun serveur ne le reçoit ni ne le stocke.
 - Export des quiz créés dans un fichier, et import de ce fichier dans un autre navigateur ou sur un autre appareil.
@@ -74,6 +74,14 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 19:02 — « Communauté » devient « Mes quiz »
+
+- La section « Le coin de la communauté » s’appelle désormais « Mes quiz », tout comme le lien du menu. L’ancien nom laissait croire que l’on voyait les quiz des autres visiteurs, alors qu’elle ne contient que les quiz créés sur l’appareil ou reçus par lien.
+- Textes ajustés en conséquence : l’accueil invite à « créer vos propres quiz à partager », l’introduction de la section parle des « quiz que vous créez et ceux qu’on vous partage », et le message affiché quand la section est vide rappelle qu’on peut aussi ouvrir un lien reçu.
+- L’adresse de la section devient `#mes-quiz` (au lieu de `#communaute`).
+- Les quiz déjà enregistrés dans les navigateurs ne sont pas touchés : l’emplacement où ils sont stockés ne change pas.
+- Le fichier de tests `tests/communaute.spec.js` est renommé `tests/mes-quiz.spec.js`. Un nouveau test vérifie le nouveau nom et l’absence du mot « communauté » sur la page ; il échoue avec l’ancienne version.
 
 ### 2026-12-15 à 18:52 — Partage d’un quiz par lien
 

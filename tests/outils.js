@@ -41,7 +41,7 @@ async function remplirQuestion(page, i, { q, reponse, autres, explication }) {
   if (explication) await bloc.locator(".q-fact").fill(explication);
 }
 
-// Quiz communautaires enregistrés dans le navigateur.
+// Quiz de « Mes quiz » enregistrés dans le navigateur.
 const quizEnregistres = (page) => page.evaluate(() => getCommunity());
 
 module.exports = {

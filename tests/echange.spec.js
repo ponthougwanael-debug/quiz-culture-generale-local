@@ -1,4 +1,4 @@
-// Export et import des quiz communautaires dans un fichier.
+// Export et import de « Mes quiz » dans un fichier.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const { remplirQuestion, quizEnregistres } = require("./outils");

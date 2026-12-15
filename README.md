@@ -14,6 +14,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
+- `favicon.svg` et `apple-touch-icon.png` : icône du site (onglet du navigateur et écran d’accueil des téléphones), reprenant le « Q » du logo.
 - `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
 - `tests/` : tests automatiques (voir « Tests » ci-dessous).
 
@@ -58,7 +59,7 @@ Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://qui
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
-- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css` et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, les icônes et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
 - Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 
 ## Sécurité et limites
@@ -70,6 +71,13 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 18:36 — Icône du site et réponses en trop
+
+- Correction : dans le formulaire de création, au-delà de trois « autres réponses », les réponses en trop étaient supprimées sans prévenir. Le formulaire affiche maintenant une erreur sur le champ concerné (« indiquez trois autres réponses au maximum (vous en avez saisi 5) ») et n’enregistre rien. Les doublons, retirés automatiquement, ne comptent pas.
+- L’intitulé du champ précise le nombre attendu : « Autres réponses (2 ou 3, séparées par des virgules) ».
+- Ajout d’une icône pour le site : le « Q » vert du logo, dans l’onglet du navigateur (`favicon.svg`) et sur l’écran d’accueil des iPhone (`apple-touch-icon.png`). La lettre est dessinée à partir de la police du site, pour s’afficher à l’identique partout. Le navigateur ne cherche plus une icône inexistante à chaque visite.
+- Vérifié par 2 nouveaux tests (le premier échoue avec l’ancien code) et par un aperçu de l’icône à plusieurs tailles.
 
 ### 2026-12-15 à 18:24 — Prévisualisation des pull requests sur Cloudflare
 

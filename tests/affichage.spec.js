@@ -86,3 +86,16 @@ test("un nouveau message repart pour une durée complète", async ({ page }) => 
   await page.clock.runFor(2000);
   await expect(page.locator("#toast")).not.toHaveClass(/show/);
 });
+
+test("l'icône du site est déclarée et servie", async ({ page, request }) => {
+  await page.goto("/");
+  for (const [rel, type] of [
+    ["icon", "image/svg+xml"],
+    ["apple-touch-icon", "image/png"],
+  ]) {
+    const href = await page.locator(`link[rel="${rel}"]`).getAttribute("href");
+    const reponse = await request.get(href);
+    expect(reponse.ok(), href).toBe(true);
+    expect(reponse.headers()["content-type"]).toBe(type);
+  }
+});

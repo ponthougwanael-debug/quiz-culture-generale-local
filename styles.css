@@ -368,6 +368,81 @@ a {
   display: block;
   margin-top: 5px;
 }
+/* Questions au hasard et mode chrono, sous les thèmes. */
+.random-panel {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid #eeece6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+.random-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.random-icon {
+  font-size: 29px;
+}
+.random-text h3 {
+  font: 700 15px "Space Grotesk";
+  margin: 0 0 4px;
+}
+.random-text p {
+  margin: 0;
+  font-size: 11px;
+  color: #74766e;
+}
+.random-text .random-best {
+  font-weight: 700;
+  color: #2f3129;
+}
+.random-text .random-best:empty {
+  display: none;
+}
+.random-controls {
+  display: flex;
+  gap: 10px;
+}
+.random-controls select {
+  min-height: 42px;
+  border: 1px solid #e2e0d9;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 12px "DM Sans";
+}
+.timer-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #56594f;
+  cursor: pointer;
+}
+.timer-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+}
+.timer {
+  margin-right: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.timer[hidden] {
+  display: none;
+}
+.timer.urgent {
+  color: #c0392b;
+}
 .theme-quiz-grid {
   margin-top: 24px;
 }
@@ -880,6 +955,13 @@ dialog::backdrop {
   .theme-card {
     height: 132px;
     padding: 15px;
+  }
+  .random-controls {
+    width: 100%;
+  }
+  .random-controls select {
+    flex: 1;
+    min-width: 0;
   }
   .quiz-grid {
     grid-template-columns: 1fr;

@@ -2,6 +2,13 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 19:39 — Questions au hasard et mode chrono
+
+- Nouveau bloc « Questions au hasard » sous les thèmes : 10 questions tirées parmi les 180 des quiz préconçus, tous thèmes mélangés, différentes à chaque partie (y compris en cliquant sur « Rejouer »). On peut se limiter à un niveau (Facile, Moyen ou Difficile) ; le thème de chaque question reste affiché pendant la partie.
+- Un meilleur score est gardé pour les questions au hasard, un par niveau choisi, et affiché dans le bloc.
+- Mode chrono facultatif (case à cocher, retenue sur l’appareil) : 20 secondes par question, pour tous les quiz. Le compte à rebours passe en rouge dans les 5 dernières secondes ; une fois le temps écoulé, la question compte comme une erreur et la bonne réponse s’affiche. Le chrono s’arrête dès qu’on répond ou qu’on quitte la partie.
+- Nouveaux tests (`tests/hasard.spec.js`) ; le chrono y est testé avec une horloge simulée, sans attendre réellement.
+
 ### 2026-12-15 à 19:37 — Six nouveaux quiz et niveaux de difficulté
 
 - Un troisième quiz par thème, plus exigeant : « Pour les fins connaisseurs », « Énigmes du passé », « Défis scientifiques », « Le tour du monde expert », « Chefs-d’œuvre et créateurs » et « Pour les vrais mordus ». Le site compte désormais 18 quiz et 180 questions, toutes avec une explication et un lien Wikipédia.

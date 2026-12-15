@@ -44,6 +44,8 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 
 - 18 quiz préconçus de 10 questions (180 questions), trois par thème (un facile, un moyen, un difficile) : culture générale, histoire, sciences, géographie, arts et culture, sport.
 - Questions à choix multiples, explications, progression et résultat final.
+- « Questions au hasard » : 10 questions tirées de tous les thèmes, différentes à chaque partie, avec un choix de niveau facultatif.
+- Mode chrono facultatif : 20 secondes par question ; une question sans réponse à temps compte comme une erreur.
 - Ordre des réponses mélangé à chaque partie.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.

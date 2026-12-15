@@ -6,6 +6,7 @@
 // ---------------------------------------------------------------------------
 const STORAGE = "quizorama-community-v1";
 const SCORES_STORAGE = "quizorama-scores-v1";
+const SETTINGS_STORAGE = "quizorama-reglages-v1";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -24,19 +25,17 @@ const lower = (text) => text.toLocaleLowerCase("fr");
 // « 1 question », « 2 questions ».
 const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
-// Rend un élément activable à la souris et au clavier (Entrée, Espace).
-function onActivate(el, action) {
-  el.addEventListener("click", action);
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      action();
-    }
-  });
-}
-
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Après un changement d'écran dans la vue de jeu, le titre reçoit le focus :
+// les lecteurs d'écran annoncent ainsi le nouvel écran, et la touche Tab
+// repart de là.
+function focusHeading() {
+  const heading = playView.querySelector("h1");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 let toastTimer;
@@ -138,16 +137,20 @@ function bestScoreText(quizId) {
 // Accueil : thèmes et « Mes quiz » (quiz créés ou reçus sur cet appareil)
 // ---------------------------------------------------------------------------
 const themeGrid = $("#theme-grid"),
+  randomLevel = $("#random-level"),
+  randomBest = $("#random-best"),
+  timerToggle = $("#timer-toggle"),
   communityGrid = $("#community-grid"),
   communitySearch = $("#community-search"),
   communityTheme = $("#community-theme"),
   communityStatus = $("#community-status"),
   main = $("#app");
 
-// Les listes de thèmes du filtre et du formulaire viennent de data.js.
+// Les listes de thèmes et de niveaux viennent de data.js.
 function fillThemeSelects() {
   for (const select of [communityTheme, $("#quiz-theme")])
     select.append(...THEME_INFO.map((t) => new Option(t.name)));
+  randomLevel.append(...LEVELS.map((l) => new Option(l)));
 }
 
 // Sous le nom du thème : le meilleur score s'il n'y a qu'un quiz,
@@ -163,26 +166,28 @@ function themeBestScore(theme) {
   return text ? `<small class="best-score">${esc(text)}</small>` : "";
 }
 const themeCard = (t) =>
-  `<article class="theme-card" data-theme="${esc(t.name)}" tabindex="0" role="button" aria-label="Jouer aux quiz de ${esc(t.name)}">` +
-  `<span class="theme-icon">${t.icon}</span><strong>${esc(t.name)}</strong>` +
+  `<button type="button" class="theme-card" data-theme="${esc(t.name)}">` +
+  `<span class="theme-icon" aria-hidden="true">${t.icon}</span><strong>${esc(t.name)}</strong>` +
   `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
-  `<span class="theme-arrow">↗</span></article>`;
+  `<span class="theme-arrow" aria-hidden="true">↗</span></button>`;
 
 function renderThemes() {
+  randomBest.textContent = bestScoreText(randomQuizId(randomLevel.value));
   themeGrid.innerHTML = THEME_INFO.map(themeCard).join("");
   themeGrid.querySelectorAll(".theme-card").forEach((el, i) => {
     // Couleur posée en JavaScript : autorisée par la politique de sécurité,
     // contrairement à un attribut style dans le HTML.
     el.style.background = THEME_INFO[i].color;
-    onActivate(el, () => showTheme(el.dataset.theme));
+    el.onclick = () => showTheme(el.dataset.theme);
   });
 }
 
-// En-tête commun aux cartes de quiz : thème et nombre de questions.
-const quizMeta = (q) =>
+// En-tête commun aux cartes de quiz : thème, nombre de questions et titre.
+// `title` remplace le titre simple, par exemple par un bouton.
+const quizMeta = (q, title = esc(q.title)) =>
   `<div class="quiz-meta"><span class="tag">${esc(q.theme)}</span>` +
-  `<span class="quiz-count">${plural(q.questions.length, "question")}</span></div>` +
-  `<h3>${esc(q.title)}</h3>`;
+  `<span class="quiz-count">${plural(q.questions.length, "question")}${q.level ? ` · ${esc(q.level)}` : ""}</span></div>` +
+  `<h3>${title}</h3>`;
 
 const communityCard = (q) =>
   `<article class="quiz-card community-card" data-id="${esc(q.id)}">${quizMeta(q)}` +
@@ -243,6 +248,66 @@ communitySearch.addEventListener("input", renderCommunity);
 communityTheme.addEventListener("change", renderCommunity);
 
 // ---------------------------------------------------------------------------
+// Questions au hasard et mode chrono
+// ---------------------------------------------------------------------------
+const RANDOM_COUNT = 10;
+// Un meilleur score par niveau choisi : « hasard », « hasard-facile »…
+const randomQuizId = (level) => (level ? `hasard-${lower(level)}` : "hasard");
+
+// Tire des questions des quiz préconçus, toutes différentes, en gardant
+// le thème de chacune pour l'afficher pendant la partie.
+function randomQuiz(level = "") {
+  const pool = QUIZZES.filter((q) => !level || q.level === level).flatMap(
+    (quiz) => quiz.questions.map((q) => ({ ...q, theme: quiz.theme })),
+  );
+  return {
+    id: randomQuizId(level),
+    title: level ? `Questions au hasard · ${level}` : "Questions au hasard",
+    theme: "Tous les thèmes",
+    random: true,
+    level,
+    questions: shuffle(pool).slice(0, RANDOM_COUNT),
+  };
+}
+$("#random-start").onclick = () => startQuiz(randomQuiz(randomLevel.value));
+randomLevel.addEventListener("change", renderThemes);
+
+const TIME_PER_QUESTION = 20; // secondes
+const getSettings = () => {
+  const settings = readStorage(SETTINGS_STORAGE, {});
+  return settings && typeof settings === "object" ? settings : {};
+};
+timerToggle.checked = getSettings().timer === true;
+timerToggle.addEventListener("change", () =>
+  writeStorage(SETTINGS_STORAGE, {
+    ...getSettings(),
+    timer: timerToggle.checked,
+  }),
+);
+
+// Le chrono se base sur l'heure de fin, pour ne pas dériver.
+let timerId = null;
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+function startTimer() {
+  stopTimer();
+  if (!timerToggle.checked) return;
+  const display = $("#timer"),
+    end = Date.now() + TIME_PER_QUESTION * 1000;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    display.textContent = `⏱ ${left} s`;
+    display.classList.toggle("urgent", left <= 5);
+    if (left === 0) timeUp();
+  };
+  display.hidden = false;
+  tick();
+  timerId = setInterval(tick, 250);
+}
+
+// ---------------------------------------------------------------------------
 // Partie en cours
 // ---------------------------------------------------------------------------
 const playView = $("#play-view");
@@ -264,17 +329,17 @@ function showTheme(theme) {
     `<div class="quiz-grid theme-quiz-grid">${available
       .map(
         (q) =>
-          `<article class="quiz-card" tabindex="0" role="button" data-id="${esc(q.id)}">${quizMeta(q)}` +
-          `<p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play">↗</span></article>`,
+          // Le titre est un vrai bouton, étiré sur toute la carte (CSS).
+          `<article class="quiz-card">${quizMeta(q, `<button type="button" class="card-link" data-id="${esc(q.id)}">${esc(q.title)}</button>`)}` +
+          `<p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play" aria-hidden="true">↗</span></article>`,
       )
       .join("")}</div>`;
   $("#back-home").onclick = leavePlayView;
-  playView.querySelectorAll(".quiz-card").forEach((el) => {
-    onActivate(el, () =>
-      startQuiz(QUIZZES.find((q) => q.id === el.dataset.id)),
-    );
+  playView.querySelectorAll(".card-link").forEach((el) => {
+    el.onclick = () => startQuiz(QUIZZES.find((q) => q.id === el.dataset.id));
   });
   scrollToTop();
+  focusHeading();
 }
 
 function startQuiz(quiz) {
@@ -283,6 +348,7 @@ function startQuiz(quiz) {
   questionIndex = 0;
   score = 0;
   currentOptions = quiz.questions.map((question) => shuffle(question.options));
+  stopTimer();
   showPlayView();
   scrollToTop();
   renderQuestion();
@@ -312,9 +378,9 @@ function renderQuestion() {
     .join("");
   playView.innerHTML =
     `<div class="play-top"><button class="text-button" id="quit">← Quitter le quiz</button>` +
-    `<span class="progress-label">${questionIndex + 1} / ${total}</span></div>` +
-    `<div class="progress-track"><div class="progress-fill"></div></div>` +
-    `<p class="eyebrow">${esc(current.theme.toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
+    `<span class="progress-label"><span class="timer" id="timer" role="timer" hidden></span>${questionIndex + 1} / ${total}</span></div>` +
+    `<div class="progress-track" role="progressbar" aria-label="Progression dans le quiz" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${questionIndex}" aria-valuetext="Question ${questionIndex + 1} sur ${total}"><div class="progress-fill"></div></div>` +
+    `<p class="eyebrow">${esc((q.theme || current.theme).toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
     `<div class="answer-grid">${answers}</div>` +
     `<p class="feedback" id="feedback" aria-live="polite"></p>` +
     `<button class="button button-dark next-button hidden" id="next">${isLast ? "Voir mon résultat" : "Question suivante"} <span>→</span></button>`;
@@ -329,26 +395,38 @@ function renderQuestion() {
     questionIndex++;
     renderQuestion();
   };
+  focusHeading();
+  startTimer();
 }
 
+// `button` est la réponse choisie, ou null si le temps est écoulé.
 function chooseAnswer(button) {
   if (locked) return;
   locked = true;
+  stopTimer();
   const q = current.questions[questionIndex],
-    correct = button.dataset.answer === q.answer;
+    correct = button?.dataset.answer === q.answer;
   if (correct) score++;
   playView.querySelectorAll(".answer-option").forEach((b) => {
     b.disabled = true;
     if (b.dataset.answer === q.answer) b.classList.add("correct");
   });
-  if (!correct) button.classList.add("incorrect");
+  if (button && !correct) button.classList.add("incorrect");
   const feedback = $("#feedback");
   feedback.className = `feedback ${correct ? "ok" : "no"}`;
+  const start = correct
+    ? "Bien joué ! "
+    : button
+      ? "Pas tout à fait. "
+      : `Temps écoulé ! La bonne réponse était : ${q.answer}. `;
   feedback.textContent =
-    (correct ? "Bien joué ! " : "Pas tout à fait. ") +
-    (q.fact || `La bonne réponse était : ${q.answer}`);
-  $("#next").classList.remove("hidden");
+    start + (q.fact || (button ? `La bonne réponse était : ${q.answer}` : ""));
+  const next = $("#next");
+  next.classList.remove("hidden");
+  // Sans clic (temps écoulé), on garde le clavier près de la suite.
+  if (!button) next.focus();
 }
+const timeUp = () => chooseAnswer(null);
 
 function resultMessage(percent) {
   if (percent === 100) return "Incroyable, sans faute !";
@@ -392,13 +470,16 @@ function renderResult() {
       ? `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button>`
       : "") +
     `<button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
-  $("#replay").onclick = () => startQuiz(current);
+  // Les questions au hasard sont tirées à nouveau à chaque partie.
+  $("#replay").onclick = () =>
+    startQuiz(current.random ? randomQuiz(current.level) : current);
   $("#home").onclick = leavePlayView;
   // Le score de la partie qui vient d'être jouée est gardé avec le quiz.
   const playedScore = score;
   $("#shared-save")?.addEventListener("click", (e) =>
     saveSharedQuiz(current, e.currentTarget, playedScore),
   );
+  focusHeading();
 }
 
 // ---------------------------------------------------------------------------
@@ -414,6 +495,7 @@ function showPlayView() {
   playView.classList.remove("hidden");
 }
 function showHome() {
+  stopTimer();
   playView.classList.add("hidden");
   main.classList.remove("hidden");
   renderThemes();
@@ -452,7 +534,16 @@ const dialog = $("#create-dialog"),
   addQuestionButton = $("#add-question"),
   formError = $("#form-error");
 let editingId = null,
-  fieldCounter = 0;
+  fieldCounter = 0,
+  formSnapshot = "";
+
+// Valeurs de tous les champs du formulaire, pour repérer les modifications.
+const formValues = () =>
+  JSON.stringify(
+    [...createForm.querySelectorAll("input, select, textarea")].map(
+      (f) => f.value,
+    ),
+  );
 
 // Découpe les autres réponses, retire les vides, les doublons et la bonne
 // réponse (sans tenir compte des majuscules).
@@ -531,6 +622,7 @@ function openEditor(quiz = null) {
     $("#quiz-theme").value = quiz.theme;
     quiz.questions.forEach((q) => addQuestionBlock(q));
   } else addQuestionBlock();
+  formSnapshot = formValues();
   dialog.showModal();
 }
 
@@ -902,6 +994,7 @@ function showSharedQuiz(quiz) {
   $("#shared-play").onclick = () => startQuiz(quiz);
   $("#shared-save").onclick = (e) => saveSharedQuiz(quiz, e.currentTarget);
   scrollToTop();
+  focusHeading();
 }
 
 // Ouvre le quiz d'un lien partagé, à l'arrivée sur le site ou si le lien
@@ -918,10 +1011,23 @@ async function openSharedLink() {
 window.addEventListener("hashchange", openSharedLink);
 
 $("#create-open").onclick = () => openEditor();
-$("#create-close").onclick = () => dialog.close();
-// Un clic sur le fond assombri ferme la fenêtre.
+// Fermer sans enregistrer demande confirmation si quelque chose a changé
+// (bouton ×, clic sur le fond assombri ou touche Échap).
+function confirmCloseEditor() {
+  return (
+    formValues() === formSnapshot ||
+    confirm("Fermer sans enregistrer ? Vos modifications seront perdues.")
+  );
+}
+function closeEditor() {
+  if (confirmCloseEditor()) dialog.close();
+}
+$("#create-close").onclick = closeEditor;
 dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close();
+  if (e.target === dialog) closeEditor();
+});
+dialog.addEventListener("cancel", (e) => {
+  if (!confirmCloseEditor()) e.preventDefault();
 });
 addQuestionButton.addEventListener("click", () => {
   addQuestionBlock().querySelector(".q-text").focus();
@@ -938,3 +1044,8 @@ fillThemeSelects();
 renderThemes();
 renderCommunity();
 openSharedLink();
+
+// Copie du site sur l'appareil pour jouer hors connexion (sw.js). Ignoré
+// quand la page est ouverte directement depuis le disque (file://).
+if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+  navigator.serviceWorker.register("sw.js").catch(() => {});

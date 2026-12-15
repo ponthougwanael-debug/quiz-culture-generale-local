@@ -40,6 +40,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -106,6 +107,32 @@
           >
         </div>
         <div class="theme-grid" id="theme-grid"></div>
+        <div class="random-panel">
+          <div class="random-text">
+            <span class="random-icon" aria-hidden="true">🎲</span>
+            <div>
+              <h3>Questions au hasard</h3>
+              <p>
+                10 questions tirées de tous les thèmes, différentes à chaque
+                partie.
+              </p>
+              <p class="random-best" id="random-best"></p>
+            </div>
+          </div>
+          <div class="random-controls">
+            <label class="sr-only" for="random-level"
+              >Niveau des questions</label
+            ><select id="random-level">
+              <option value="">Tous les niveaux</option></select
+            ><button class="button button-dark" type="button" id="random-start">
+              Lancer <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <label class="timer-toggle"
+            ><input type="checkbox" id="timer-toggle" /> Mode chrono : 20
+            secondes par question, pour tous les quiz</label
+          >
+        </div>
       </section>
 
       <section id="mes-quiz" class="section community-section">
@@ -166,11 +193,7 @@
       </section>
     </main>
 
-    <section
-      id="play-view"
-      class="play-view hidden"
-      aria-live="polite"
-    ></section>
+    <section id="play-view" class="play-view hidden"></section>
     <footer>
       <a class="brand" href="#accueil"
         ><span class="brand-icon">Q</span> quizorama<span class="brand-dot"

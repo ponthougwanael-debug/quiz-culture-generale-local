@@ -152,6 +152,15 @@ a {
   font-size: 15px;
   line-height: 1.8;
 }
+/* Contour bien visible pour la navigation au clavier. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+/* Titres qui reçoivent le focus par programme (changement d'écran). */
+[tabindex="-1"]:focus {
+  outline: none;
+}
 .button {
   border: 0;
   border-radius: 10px;
@@ -323,6 +332,12 @@ a {
   margin-top: 26px;
 }
 .theme-card {
+  /* Bouton : on retire l'apparence par défaut du navigateur. */
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   height: 150px;
   border-radius: 15px;
   padding: 18px;
@@ -352,6 +367,81 @@ a {
   color: #56594f;
   display: block;
   margin-top: 5px;
+}
+/* Questions au hasard et mode chrono, sous les thèmes. */
+.random-panel {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid #eeece6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+.random-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.random-icon {
+  font-size: 29px;
+}
+.random-text h3 {
+  font: 700 15px "Space Grotesk";
+  margin: 0 0 4px;
+}
+.random-text p {
+  margin: 0;
+  font-size: 11px;
+  color: #74766e;
+}
+.random-text .random-best {
+  font-weight: 700;
+  color: #2f3129;
+}
+.random-text .random-best:empty {
+  display: none;
+}
+.random-controls {
+  display: flex;
+  gap: 10px;
+}
+.random-controls select {
+  min-height: 42px;
+  border: 1px solid #e2e0d9;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 12px "DM Sans";
+}
+.timer-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #56594f;
+  cursor: pointer;
+}
+.timer-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+}
+.timer {
+  margin-right: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.timer[hidden] {
+  display: none;
+}
+.timer.urgent {
+  color: #c0392b;
 }
 .theme-quiz-grid {
   margin-top: 24px;
@@ -421,12 +511,36 @@ a {
   font: 700 16px "Space Grotesk";
   margin: 15px 0 7px;
 }
+/* Titre-bouton étiré sur toute la carte : toute la carte est cliquable. */
+.card-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.quiz-card:has(.card-link:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .quiz-card p {
   font-size: 11px;
   color: #84857d;
   margin: 0;
 }
 .quiz-play {
+  pointer-events: none;
   position: absolute;
   right: 17px;
   bottom: 15px;
@@ -841,6 +955,13 @@ dialog::backdrop {
   .theme-card {
     height: 132px;
     padding: 15px;
+  }
+  .random-controls {
+    width: 100%;
+  }
+  .random-controls select {
+    flex: 1;
+    min-width: 0;
   }
   .quiz-grid {
     grid-template-columns: 1fr;

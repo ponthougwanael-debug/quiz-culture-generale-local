@@ -11,6 +11,9 @@ module.exports = defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     trace: "off",
+    // Le service worker (site hors connexion) est testé à part, dans
+    // tests/hors-ligne.spec.js : ailleurs, chaque test part du réseau.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "ordinateur", use: { ...devices["Desktop Chrome"] } },

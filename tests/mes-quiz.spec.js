@@ -1,4 +1,4 @@
-// Quiz communautaires : création, recherche, modification, suppression, robustesse.
+// « Mes quiz » : création, recherche, modification, suppression, robustesse.
 const { test, expect } = require("@playwright/test");
 const { jouer, remplirQuestion, quizEnregistres } = require("./outils");
 
@@ -227,7 +227,7 @@ test("supprimer un quiz demande confirmation", async ({ page }) => {
   page.once("dialog", (d) => d.accept());
   await page.locator('#community-grid [data-action="delete"]').click();
   await expect(page.locator(".empty-state")).toContainText(
-    "Votre coin est encore tout neuf.",
+    "Aucun quiz pour l’instant.",
   );
 });
 

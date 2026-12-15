@@ -26,6 +26,7 @@ Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier -
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
+- Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
 - Mise en page adaptée aux mobiles.
 
@@ -38,6 +39,15 @@ Le projet est une application statique exécutée dans le navigateur : il n’y 
 Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
 
 ## Historique des modifications
+
+### 2026-12-15 — Étape 4 : quiz communautaires complets
+
+- Création de quiz de plusieurs questions (jusqu’à 20), avec ajout et retrait de questions dans le formulaire.
+- Explication facultative pour chaque question ; à défaut, la bonne réponse est rappelée.
+- Bouton « Modifier » sur chaque quiz créé : formulaire prérempli, ajout de questions possible plus tard.
+- Bouton « Supprimer », avec demande de confirmation ; le meilleur score associé est aussi effacé.
+- Le meilleur score est conservé si seuls le titre ou le thème changent, et effacé si les questions changent.
+- Correction : les messages d’erreur du formulaire s’affichaient derrière la fenêtre de création ; ils apparaissent désormais dans le formulaire, avec le numéro de la question concernée.
 
 ### 2026-12-15 — Étape 3 : enrichissement du contenu
 

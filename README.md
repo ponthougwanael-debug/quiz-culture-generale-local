@@ -13,10 +13,28 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
+- `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
+- `tests/` : tests automatiques (voir « Tests » ci-dessous).
 
 `data.js` doit être chargé avant `app.js` dans `index.html`.
 
-Le code est mis en forme avec [Prettier](https://prettier.io/) : `npx prettier --write .`
+Le code est mis en forme avec [Prettier](https://prettier.io/) : `npm run format`.
+
+## Tests
+
+Le site lui-même n’a besoin d’aucune installation. Les tests, eux, demandent [Node.js](https://nodejs.org/) (version 22 conseillée) :
+
+```sh
+npm install                         # une seule fois
+npx playwright install chromium     # une seule fois : télécharge le navigateur de test
+npm test                            # lance tous les tests
+```
+
+Les tests ouvrent le site dans Chromium, servi par `tests/serveur.js`, qui applique les en-têtes de `_headers` comme le ferait l’hébergeur. Ils vérifient notamment les données des quiz, le déroulement d’une partie, les scores, la navigation, les quiz communautaires et l’absence de blocage par la politique de sécurité.
+
+`npm run serveur` lance ce même serveur pour essayer le site sur http://127.0.0.1:4173 avec les en-têtes de sécurité.
+
+Sur GitHub, les tests et la vérification de la mise en forme se lancent automatiquement à chaque pull request et à chaque envoi sur `main` (onglet « Actions »).
 
 ## Fonctionnalités
 
@@ -41,6 +59,14 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 15:25 — Polices locales et tests automatiques
+
+- Correction : les polices étaient chargées depuis Google Fonts, ce que la politique de sécurité de `_headers` interdit. Une fois le site en ligne, elles étaient bloquées et le site s’affichait avec la police par défaut. Elles sont désormais hébergées avec le site, dans `fonts/`.
+- Le site ne contacte plus aucun service externe à l’ouverture, conformément au badge « 100 % local » (seuls les liens Wikipédia, sur clic, mènent à l’extérieur).
+- Ajout de 26 tests automatiques dans `tests/`, lancés avec `npm test`, sur ordinateur et sur mobile.
+- Ajout d’un serveur de test qui applique les en-têtes de `_headers`, pour vérifier le site dans les mêmes conditions qu’en ligne.
+- Ajout d’une vérification automatique sur GitHub (tests et mise en forme) à chaque pull request.
 
 ### 2026-12-15 à 14:43 — Horodatage de l’historique
 

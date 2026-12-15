@@ -1,0 +1,14 @@
+{
+  "name": "quizorama",
+  "private": true,
+  "description": "Quiz de culture générale en local",
+  "scripts": {
+    "serveur": "node tests/serveur.js",
+    "test": "playwright test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "prettier": "3.10.3"
+  }
+}

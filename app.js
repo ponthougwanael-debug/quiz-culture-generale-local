@@ -24,19 +24,17 @@ const lower = (text) => text.toLocaleLowerCase("fr");
 // « 1 question », « 2 questions ».
 const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
-// Rend un élément activable à la souris et au clavier (Entrée, Espace).
-function onActivate(el, action) {
-  el.addEventListener("click", action);
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      action();
-    }
-  });
-}
-
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Après un changement d'écran dans la vue de jeu, le titre reçoit le focus :
+// les lecteurs d'écran annoncent ainsi le nouvel écran, et la touche Tab
+// repart de là.
+function focusHeading() {
+  const heading = playView.querySelector("h1");
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 let toastTimer;
@@ -163,10 +161,10 @@ function themeBestScore(theme) {
   return text ? `<small class="best-score">${esc(text)}</small>` : "";
 }
 const themeCard = (t) =>
-  `<article class="theme-card" data-theme="${esc(t.name)}" tabindex="0" role="button" aria-label="Jouer aux quiz de ${esc(t.name)}">` +
-  `<span class="theme-icon">${t.icon}</span><strong>${esc(t.name)}</strong>` +
+  `<button type="button" class="theme-card" data-theme="${esc(t.name)}">` +
+  `<span class="theme-icon" aria-hidden="true">${t.icon}</span><strong>${esc(t.name)}</strong>` +
   `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
-  `<span class="theme-arrow">↗</span></article>`;
+  `<span class="theme-arrow" aria-hidden="true">↗</span></button>`;
 
 function renderThemes() {
   themeGrid.innerHTML = THEME_INFO.map(themeCard).join("");
@@ -174,15 +172,16 @@ function renderThemes() {
     // Couleur posée en JavaScript : autorisée par la politique de sécurité,
     // contrairement à un attribut style dans le HTML.
     el.style.background = THEME_INFO[i].color;
-    onActivate(el, () => showTheme(el.dataset.theme));
+    el.onclick = () => showTheme(el.dataset.theme);
   });
 }
 
-// En-tête commun aux cartes de quiz : thème et nombre de questions.
-const quizMeta = (q) =>
+// En-tête commun aux cartes de quiz : thème, nombre de questions et titre.
+// `title` remplace le titre simple, par exemple par un bouton.
+const quizMeta = (q, title = esc(q.title)) =>
   `<div class="quiz-meta"><span class="tag">${esc(q.theme)}</span>` +
   `<span class="quiz-count">${plural(q.questions.length, "question")}</span></div>` +
-  `<h3>${esc(q.title)}</h3>`;
+  `<h3>${title}</h3>`;
 
 const communityCard = (q) =>
   `<article class="quiz-card community-card" data-id="${esc(q.id)}">${quizMeta(q)}` +
@@ -264,17 +263,17 @@ function showTheme(theme) {
     `<div class="quiz-grid theme-quiz-grid">${available
       .map(
         (q) =>
-          `<article class="quiz-card" tabindex="0" role="button" data-id="${esc(q.id)}">${quizMeta(q)}` +
-          `<p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play">↗</span></article>`,
+          // Le titre est un vrai bouton, étiré sur toute la carte (CSS).
+          `<article class="quiz-card">${quizMeta(q, `<button type="button" class="card-link" data-id="${esc(q.id)}">${esc(q.title)}</button>`)}` +
+          `<p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play" aria-hidden="true">↗</span></article>`,
       )
       .join("")}</div>`;
   $("#back-home").onclick = leavePlayView;
-  playView.querySelectorAll(".quiz-card").forEach((el) => {
-    onActivate(el, () =>
-      startQuiz(QUIZZES.find((q) => q.id === el.dataset.id)),
-    );
+  playView.querySelectorAll(".card-link").forEach((el) => {
+    el.onclick = () => startQuiz(QUIZZES.find((q) => q.id === el.dataset.id));
   });
   scrollToTop();
+  focusHeading();
 }
 
 function startQuiz(quiz) {
@@ -313,7 +312,7 @@ function renderQuestion() {
   playView.innerHTML =
     `<div class="play-top"><button class="text-button" id="quit">← Quitter le quiz</button>` +
     `<span class="progress-label">${questionIndex + 1} / ${total}</span></div>` +
-    `<div class="progress-track"><div class="progress-fill"></div></div>` +
+    `<div class="progress-track" role="progressbar" aria-label="Progression dans le quiz" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${questionIndex}" aria-valuetext="Question ${questionIndex + 1} sur ${total}"><div class="progress-fill"></div></div>` +
     `<p class="eyebrow">${esc(current.theme.toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
     `<div class="answer-grid">${answers}</div>` +
     `<p class="feedback" id="feedback" aria-live="polite"></p>` +
@@ -329,6 +328,7 @@ function renderQuestion() {
     questionIndex++;
     renderQuestion();
   };
+  focusHeading();
 }
 
 function chooseAnswer(button) {
@@ -399,6 +399,7 @@ function renderResult() {
   $("#shared-save")?.addEventListener("click", (e) =>
     saveSharedQuiz(current, e.currentTarget, playedScore),
   );
+  focusHeading();
 }
 
 // ---------------------------------------------------------------------------
@@ -452,7 +453,16 @@ const dialog = $("#create-dialog"),
   addQuestionButton = $("#add-question"),
   formError = $("#form-error");
 let editingId = null,
-  fieldCounter = 0;
+  fieldCounter = 0,
+  formSnapshot = "";
+
+// Valeurs de tous les champs du formulaire, pour repérer les modifications.
+const formValues = () =>
+  JSON.stringify(
+    [...createForm.querySelectorAll("input, select, textarea")].map(
+      (f) => f.value,
+    ),
+  );
 
 // Découpe les autres réponses, retire les vides, les doublons et la bonne
 // réponse (sans tenir compte des majuscules).
@@ -531,6 +541,7 @@ function openEditor(quiz = null) {
     $("#quiz-theme").value = quiz.theme;
     quiz.questions.forEach((q) => addQuestionBlock(q));
   } else addQuestionBlock();
+  formSnapshot = formValues();
   dialog.showModal();
 }
 
@@ -902,6 +913,7 @@ function showSharedQuiz(quiz) {
   $("#shared-play").onclick = () => startQuiz(quiz);
   $("#shared-save").onclick = (e) => saveSharedQuiz(quiz, e.currentTarget);
   scrollToTop();
+  focusHeading();
 }
 
 // Ouvre le quiz d'un lien partagé, à l'arrivée sur le site ou si le lien
@@ -918,10 +930,23 @@ async function openSharedLink() {
 window.addEventListener("hashchange", openSharedLink);
 
 $("#create-open").onclick = () => openEditor();
-$("#create-close").onclick = () => dialog.close();
-// Un clic sur le fond assombri ferme la fenêtre.
+// Fermer sans enregistrer demande confirmation si quelque chose a changé
+// (bouton ×, clic sur le fond assombri ou touche Échap).
+function confirmCloseEditor() {
+  return (
+    formValues() === formSnapshot ||
+    confirm("Fermer sans enregistrer ? Vos modifications seront perdues.")
+  );
+}
+function closeEditor() {
+  if (confirmCloseEditor()) dialog.close();
+}
+$("#create-close").onclick = closeEditor;
 dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close();
+  if (e.target === dialog) closeEditor();
+});
+dialog.addEventListener("cancel", (e) => {
+  if (!confirmCloseEditor()) e.preventDefault();
 });
 addQuestionButton.addEventListener("click", () => {
   addQuestionBlock().querySelector(".q-text").focus();

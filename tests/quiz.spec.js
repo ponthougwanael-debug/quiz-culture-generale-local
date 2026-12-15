@@ -75,7 +75,7 @@ test("un thème propose le choix entre ses quiz, aussi au clavier", async ({
     "Le grand mélange",
     "Le saviez-vous ?",
   ]);
-  await page.locator("#play-view .quiz-card").nth(1).focus();
+  await page.locator("#play-view .card-link").nth(1).focus();
   await page.keyboard.press("Enter");
   expect(await page.evaluate(() => current.id)).toBe("general-2");
 });

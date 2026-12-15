@@ -152,6 +152,15 @@ a {
   font-size: 15px;
   line-height: 1.8;
 }
+/* Contour bien visible pour la navigation au clavier. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+/* Titres qui reçoivent le focus par programme (changement d'écran). */
+[tabindex="-1"]:focus {
+  outline: none;
+}
 .button {
   border: 0;
   border-radius: 10px;
@@ -323,6 +332,12 @@ a {
   margin-top: 26px;
 }
 .theme-card {
+  /* Bouton : on retire l'apparence par défaut du navigateur. */
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   height: 150px;
   border-radius: 15px;
   padding: 18px;
@@ -421,12 +436,36 @@ a {
   font: 700 16px "Space Grotesk";
   margin: 15px 0 7px;
 }
+/* Titre-bouton étiré sur toute la carte : toute la carte est cliquable. */
+.card-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.quiz-card:has(.card-link:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .quiz-card p {
   font-size: 11px;
   color: #84857d;
   margin: 0;
 }
 .quiz-play {
+  pointer-events: none;
   position: absolute;
   right: 17px;
   bottom: 15px;

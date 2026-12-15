@@ -2,6 +2,15 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-15 à 19:34 — Accessibilité et brouillons protégés
+
+- Les cartes des thèmes sont désormais de vrais boutons, et les quiz proposés au choix d’un thème ont un titre-bouton qui couvre toute la carte : les lecteurs d’écran les annoncent correctement, et la navigation au clavier fonctionne sans code spécial.
+- À chaque changement d’écran pendant une partie (choix du quiz, nouvelle question, résultat, quiz partagé), le focus passe sur le titre : les lecteurs d’écran annoncent la nouvelle question, et la touche Tab mène directement aux réponses. Auparavant, toute la zone de jeu était relue à chaque changement.
+- La barre de progression est annoncée comme telle (« Question 2 sur 10 »).
+- Un contour net signale l’élément sélectionné au clavier, sur tout le site.
+- Fermer la fenêtre de création ou de modification d’un quiz (bouton ×, clic à côté ou touche Échap) demande confirmation si quelque chose a été saisi ou modifié : un clic malheureux ne fait plus perdre un quiz en cours d’écriture. Sans modification, la fenêtre se ferme directement.
+- Nouveaux tests (`tests/accessibilite.spec.js`), vérifiés en échec sur l’ancienne version.
+
 ### 2026-12-15 à 19:31 — Historique séparé et mises à jour surveillées
 
 - L’historique des modifications quitte le `README.md` pour ce fichier `CHANGELOG.md` : le README redevient une présentation courte du projet, et l’historique, qui s’allonge à chaque modification, garde toute sa place ici.

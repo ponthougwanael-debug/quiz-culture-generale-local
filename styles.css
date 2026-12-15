@@ -302,7 +302,7 @@ a {
 }
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 14px;
   margin-top: 26px;
 }
@@ -357,6 +357,9 @@ a {
 }
 .theme-card:nth-child(5) {
   background: #fae8b0;
+}
+.theme-card:nth-child(6) {
+  background: #f3dcef;
 }
 .community-section {
   padding-top: 38px;
@@ -818,14 +821,6 @@ dialog::backdrop {
   .theme-card {
     height: 132px;
     padding: 15px;
-  }
-  .theme-card:last-child {
-    grid-column: span 2;
-    height: 110px;
-  }
-  .theme-card:last-child .theme-icon {
-    display: inline-block;
-    margin-right: 12px;
   }
   .quiz-grid {
     grid-template-columns: 1fr;

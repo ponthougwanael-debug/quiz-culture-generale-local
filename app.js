@@ -96,9 +96,16 @@ function shuffle(list) {
   }
   return copy;
 }
+// Sous le nom du thème : le meilleur score s'il n'y a qu'un quiz,
+// sinon le nombre de quiz et combien ont déjà été joués.
 function themeBestScore(theme) {
   const quizzes = QUIZZES.filter((q) => q.theme === theme);
-  const text = quizzes.length === 1 ? bestScoreText(quizzes[0].id) : "";
+  let text = "";
+  if (quizzes.length === 1) text = bestScoreText(quizzes[0].id);
+  else if (quizzes.length > 1) {
+    const played = quizzes.filter((q) => getBestScore(q.id)).length;
+    text = `${quizzes.length} quiz${played ? ` · ${played} joué${played > 1 ? "s" : ""}` : ""}`;
+  }
   return text ? `<small class="best-score">${esc(text)}</small>` : "";
 }
 function renderThemes() {
@@ -165,13 +172,16 @@ function showTheme(theme) {
   showPlayView();
   playView.innerHTML = `<div class="play-top"><button class="text-button" id="back-home">← Retour à l’accueil</button><span class="progress-label">CHOISIR UN QUIZ</span></div><p class="eyebrow">${esc(theme.toUpperCase())}</p><h1>À vous de choisir.</h1><div class="quiz-grid" style="margin-top:24px">${available.map((q) => `<article class="quiz-card" tabindex="0" role="button" data-id="${q.id}"><div class="quiz-meta"><span class="tag">${esc(q.theme)}</span><span class="quiz-count">${q.questions.length} questions</span></div><h3>${esc(q.title)}</h3><p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play">↗</span></article>`).join("")}</div>`;
   document.querySelector("#back-home").onclick = leavePlayView;
-  playView
-    .querySelectorAll(".quiz-card")
-    .forEach(
-      (el) =>
-        (el.onclick = () =>
-          startQuiz(QUIZZES.find((q) => q.id === el.dataset.id))),
-    );
+  playView.querySelectorAll(".quiz-card").forEach((el) => {
+    const start = () => startQuiz(QUIZZES.find((q) => q.id === el.dataset.id));
+    el.addEventListener("click", start);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        start();
+      }
+    });
+  });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function startQuiz(q) {

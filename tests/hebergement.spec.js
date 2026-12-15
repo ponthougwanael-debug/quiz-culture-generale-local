@@ -14,6 +14,7 @@ const SITE = [
   "styles.css",
   "favicon.svg",
   "apple-touch-icon.png",
+  "apercu-partage.png",
   "_headers", // lu par Cloudflare pour les en-têtes de sécurité
 ];
 const estDuSite = (f) => SITE.includes(f) || f.startsWith("fonts/");

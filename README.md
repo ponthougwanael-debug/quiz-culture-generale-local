@@ -15,6 +15,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `favicon.svg` et `apple-touch-icon.png` : icône du site (onglet du navigateur et écran d’accueil des téléphones), reprenant le « Q » du logo.
+- `apercu-partage.png` : image affichée quand le lien du site est partagé (messageries, réseaux sociaux), au format 1200 × 630.
 - `fonts/` : polices DM Sans et Space Grotesk, hébergées avec le site (licence SIL Open Font License, fichiers de licence inclus).
 - `tests/` : tests automatiques (voir « Tests » ci-dessous).
 
@@ -59,7 +60,8 @@ Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://qui
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
-- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, les icônes et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- **Si l’adresse du site change** (nouveau sous-domaine ou nom de domaine), mettre à jour l’adresse complète dans les balises d’aperçu en tête de `index.html` (`canonical`, `og:url`, `og:image`) : les messageries exigent une adresse complète pour afficher l’image.
 - Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 
 ## Sécurité et limites
@@ -71,6 +73,13 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 18:45 — Description et aperçu de partage
+
+- Ajout d’une description de la page, reprise par les moteurs de recherche : « Quiz de culture générale gratuits en français : histoire, sciences, géographie, arts, sport. Sans compte, et vous pouvez créer vos propres quiz. »
+- Ajout d’un aperçu de partage : un lien vers le site collé dans WhatsApp, Discord, un SMS ou un réseau social affiche désormais le titre, la description et une image (`apercu-partage.png`) dans le style du site, avec le slogan et les six thèmes.
+- L’image et la page indiquent l’adresse actuelle du site ; la section « Mise en ligne » explique quoi changer si l’adresse change.
+- Vérifié par un nouveau test (balises présentes et cohérentes, image servie au bon format et aux bonnes dimensions) et en regardant l’image produite.
 
 ### 2026-12-15 à 18:36 — Icône du site et réponses en trop
 

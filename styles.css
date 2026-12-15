@@ -1,4 +1,20 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+/* Polices hébergées avec le site (dossier fonts/, licence SIL OFL 1.1) :
+   aucune requête vers un service externe, et compatible avec la politique
+   de sécurité du fichier _headers (font-src 'self'). */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("fonts/dm-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk.woff2") format("woff2");
+}
 :root {
   --ink: #20231f;
   --muted: #777a72;

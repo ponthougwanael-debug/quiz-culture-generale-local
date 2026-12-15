@@ -11,5 +11,7 @@
 ## Autres conventions
 
 - Site statique sans dépendance : `index.html`, `data.js` (thèmes et questions), `app.js` (logique), `styles.css`.
-- Mettre le code en forme avec Prettier (`npx prettier --write .`).
+- Mettre le code en forme avec Prettier (`npm run format`).
+- Lancer les tests avant chaque commit (`npm test`) et ajouter un test dans `tests/` pour toute nouvelle fonctionnalité ou tout bug corrigé.
+- Aucune ressource externe (polices, scripts, styles) : la politique de sécurité de `_headers` l’interdit et le site se veut « 100 % local ».
 - Tout texte saisi par l’utilisateur passe par `esc()` avant d’être inséré dans du HTML.

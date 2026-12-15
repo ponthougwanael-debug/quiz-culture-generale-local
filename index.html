@@ -87,6 +87,23 @@
           Des quiz maison, concoctés par des curieux comme vous. Ils restent
           enregistrés sur cet appareil.
         </p>
+        <div class="community-transfer">
+          <span
+            >Pour les sauvegarder ou les passer sur un autre appareil :</span
+          >
+          <button class="text-button" type="button" id="export-quizzes">
+            ⤓ Exporter mes quiz
+          </button>
+          <button class="text-button" type="button" id="import-quizzes">
+            ⤒ Importer un fichier
+          </button>
+          <input
+            type="file"
+            id="import-file"
+            accept=".json,application/json"
+            hidden
+          />
+        </div>
         <div class="community-controls" role="search">
           <label class="sr-only" for="community-search"
             >Rechercher un quiz par titre ou thème</label

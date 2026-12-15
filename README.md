@@ -46,9 +46,10 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Création de quiz « communautaires » locaux : ils restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
 - Quiz communautaires de 1 à 20 questions, avec explication facultative, modifiables et supprimables à tout moment.
 - Recherche instantanée de quiz locaux par titre ou thème, avec filtre par thème.
+- Export des quiz créés dans un fichier, et import de ce fichier dans un autre navigateur ou sur un autre appareil.
 - Mise en page adaptée aux mobiles.
 
-Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
+Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
 
 ## Sécurité et limites
 
@@ -59,6 +60,16 @@ Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 16:18 — Export et import des quiz
+
+- Nouveau lien « Exporter mes quiz » dans le coin de la communauté : il télécharge un fichier `quizorama-mes-quiz-AAAA-MM-JJ.json` contenant tous les quiz créés sur l’appareil. Rien n’est envoyé sur Internet : le fichier est fabriqué dans le navigateur.
+- Nouveau lien « Importer un fichier » : il ajoute les quiz d’un fichier exporté, en tête de liste. Pratique pour sauvegarder ses quiz, les passer sur un autre appareil ou les partager avec quelqu’un.
+- Un quiz déjà présent (mêmes titre, thème et questions) n’est pas ajouté une seconde fois.
+- Un fichier vient de l’extérieur : seuls les champs connus sont gardés, les textes sont nettoyés et vérifiés avec les mêmes limites que le formulaire (longueurs, thème existant, 20 questions au plus, 3 ou 4 réponses distinctes). Les quiz qui ne les respectent pas sont ignorés et comptés dans le message affiché. Les fichiers de plus de 2 Mo sont refusés.
+- Un identifiant déjà utilisé, ou celui d’un quiz préconçu, est remplacé, pour qu’un quiz importé ne récupère pas le meilleur score d’un autre.
+- Les identifiants des nouveaux quiz sont désormais uniques même s’ils sont créés dans la même milliseconde.
+- Vérifié par 7 nouveaux tests (aller-retour export puis import sur un navigateur vierge, doublons, identifiants, fichiers invalides ou malveillants, recherche vidée après import) et par une vérification visuelle sur ordinateur et sur mobile.
 
 ### 2026-12-15 à 15:47 — Nettoyage du code
 

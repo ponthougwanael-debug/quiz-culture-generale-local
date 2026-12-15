@@ -566,7 +566,7 @@ function saveQuizFromForm() {
     if (JSON.stringify(existing.questions) !== JSON.stringify(questions))
       deleteBestScore(existing.id);
     Object.assign(existing, { title, theme, questions });
-  } else list.unshift({ id: `local-${Date.now()}`, title, theme, questions });
+  } else list.unshift({ id: newQuizId(), title, theme, questions });
   if (!saveCommunity(list))
     return showFormError("Impossible d’enregistrer dans ce navigateur.");
   dialog.close();
@@ -592,6 +592,155 @@ function deleteQuiz(quiz) {
   renderCommunity();
   showToast("Le quiz a été supprimé.");
 }
+
+// ---------------------------------------------------------------------------
+// Export et import des quiz communautaires (fichier JSON)
+// ---------------------------------------------------------------------------
+const EXPORT_FORMAT = "quizorama-quiz";
+const MAX_IMPORT_SIZE = 2_000_000; // octets
+// Mêmes limites que les champs du formulaire de création.
+const LIMITS = { title: 60, q: 180, answer: 100, option: 100, fact: 220 };
+const importFile = $("#import-file");
+
+const newQuizId = () =>
+  `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+// « 1 quiz importé », « 2 quiz importés » (quiz est invariable).
+const quizCount = (n, word) => `${n} quiz ${word}${n > 1 ? "s" : ""}`;
+
+function exportQuizzes() {
+  const quizzes = getCommunity();
+  if (!quizzes.length)
+    return showToast("Aucun quiz à exporter : créez-en un d’abord.");
+  const data = {
+    format: EXPORT_FORMAT,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    quizzes,
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `quizorama-mes-quiz-${data.exportedAt.slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`${quizCount(quizzes.length, "exporté")}.`);
+}
+
+// Un fichier importé vient de l'extérieur : on ne garde que les champs
+// connus, nettoyés, et on refuse ce que le formulaire n'aurait pas permis.
+function cleanImportedQuiz(raw) {
+  if (!isValidQuiz(raw)) return null;
+  const quiz = {
+    id: raw.id.trim(),
+    title: raw.title.trim(),
+    theme: raw.theme,
+    questions: raw.questions.map((item) => {
+      const answer = item.answer.trim();
+      return {
+        q: item.q.trim(),
+        options: item.options.map((o) => o.trim()),
+        answer,
+        fact: isText(item.fact) ? item.fact.trim() : defaultFact(answer),
+      };
+    }),
+  };
+  const fits = (text, max) => text.length <= max;
+  const valid =
+    THEME_INFO.some((t) => t.name === quiz.theme) &&
+    fits(quiz.title, LIMITS.title) &&
+    quiz.questions.length <= MAX_QUESTIONS &&
+    quiz.questions.every(
+      (q) =>
+        fits(q.q, LIMITS.q) &&
+        fits(q.answer, LIMITS.answer) &&
+        fits(q.fact, LIMITS.fact) &&
+        q.options.length >= 3 &&
+        q.options.length <= 4 &&
+        q.options.every((o) => fits(o, LIMITS.option)) &&
+        new Set(q.options.map(lower)).size === q.options.length,
+    );
+  return valid ? quiz : null;
+}
+
+// Deux quiz identiques (titre, thème et questions), quel que soit leur id.
+const sameQuiz = (a, b) =>
+  JSON.stringify([a.title, a.theme, a.questions]) ===
+  JSON.stringify([b.title, b.theme, b.questions]);
+
+// Ajoute les quiz d'un export en tête de liste. Les quiz déjà présents sont
+// ignorés ; un id déjà pris (ou celui d'un quiz préconçu) est remplacé, pour
+// ne pas mélanger les meilleurs scores.
+function importQuizzes(data) {
+  const raw = Array.isArray(data)
+    ? data
+    : data?.format === EXPORT_FORMAT && data.quizzes;
+  if (!Array.isArray(raw))
+    return showToast("Ce fichier n’est pas un export de quiz Quizorama.");
+  const list = getCommunity(),
+    imported = [];
+  let duplicates = 0,
+    invalid = 0;
+  for (const item of raw) {
+    const quiz = cleanImportedQuiz(item);
+    if (!quiz) {
+      invalid++;
+      continue;
+    }
+    const known = [...imported, ...list];
+    if (known.some((q) => sameQuiz(q, quiz))) {
+      duplicates++;
+      continue;
+    }
+    if (
+      !quiz.id.startsWith("local-") ||
+      known.some((q) => q.id === quiz.id) ||
+      QUIZZES.some((q) => q.id === quiz.id)
+    )
+      quiz.id = newQuizId();
+    imported.push(quiz);
+  }
+  if (imported.length && !saveCommunity([...imported, ...list]))
+    return showToast("Impossible d’enregistrer dans ce navigateur.");
+  // On vide la recherche pour que les quiz importés soient bien visibles.
+  communitySearch.value = "";
+  communityTheme.value = "";
+  renderCommunity();
+  const parts = [];
+  if (imported.length) parts.push(quizCount(imported.length, "importé"));
+  if (duplicates) parts.push(quizCount(duplicates, "déjà présent"));
+  if (invalid)
+    parts.push(
+      `${quizCount(invalid, "ignoré")} car incomplet${invalid > 1 ? "s" : ""} ou invalide${invalid > 1 ? "s" : ""}`,
+    );
+  showToast(
+    parts.length
+      ? `${parts.join(", ")}.`
+      : "Aucun quiz trouvé dans ce fichier.",
+  );
+}
+
+async function importFromFile(file) {
+  if (file.size > MAX_IMPORT_SIZE)
+    return showToast("Ce fichier est trop volumineux pour être un export.");
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return showToast("Ce fichier n’est pas un export de quiz Quizorama.");
+  }
+  importQuizzes(data);
+}
+
+$("#export-quizzes").onclick = exportQuizzes;
+$("#import-quizzes").onclick = () => importFile.click();
+importFile.addEventListener("change", async () => {
+  const [file] = importFile.files;
+  if (file) await importFromFile(file);
+  // Permet de réimporter le même fichier.
+  importFile.value = "";
+});
 
 $("#create-open").onclick = () => openEditor();
 $("#create-close").onclick = () => dialog.close();

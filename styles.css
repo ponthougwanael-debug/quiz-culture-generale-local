@@ -725,6 +725,21 @@ dialog::backdrop {
   outline: 2px solid #d7f26a;
   border-color: transparent;
 }
+.community-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: -10px 0 16px;
+  font-size: 11px;
+  color: #818278;
+}
+.community-transfer .text-button {
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .search-status {
   min-height: 16px;
   margin: 0 0 10px;

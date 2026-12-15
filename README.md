@@ -9,7 +9,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 ## Organisation des fichiers
 
 - `index.html` : structure de la page.
-- `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions.
+- `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions. La liste des thèmes (nom, icône, couleur) n’est écrite qu’ici : les cartes de l’accueil, le filtre et le formulaire de création s’en servent.
 - `app.js` : logique de l’application (affichage, déroulement des quiz, quiz communautaires).
 - `styles.css` : mise en forme.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
@@ -54,11 +54,19 @@ Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans l
 
 Le projet est une application statique exécutée dans le navigateur : il n’y a ni serveur ni authentification. Les données de `localStorage` peuvent être modifiées par l’utilisateur et ne doivent pas être considérées comme fiables. Les protections côté client réduisent certains risques, mais ne remplacent pas une validation côté serveur pour une future version en ligne avec comptes ou partage de quiz.
 
-Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur et tester la politique CSP, notamment si des styles en ligne sont utilisés.
+Le fichier `_headers` peut configurer des en-têtes de sécurité chez certains hébergeurs statiques, notamment Cloudflare Pages. Il doit être nommé exactement `_headers` (sans extension) et l’hébergeur doit prendre en charge ce format. Ces en-têtes ne s’appliquent pas à une ouverture directe de `index.html` depuis le disque. Avant déploiement, vérifier la configuration effective de l’hébergeur. La politique CSP interdit les styles en ligne (attributs `style="…"` dans le HTML) : les styles vont dans `styles.css`, et les rares valeurs calculées (largeur de la barre de progression, couleur des thèmes) sont posées en JavaScript via `element.style`, ce que la politique autorise.
 
 ## Historique des modifications
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
+
+### 2026-12-15 à 15:47 — Nettoyage du code
+
+- `app.js` réorganisé en sections (outils, stockage, scores, accueil, partie, navigation, formulaire) et débarrassé des répétitions : une seule fonction pour écrire dans le stockage du navigateur, une seule pour rendre une carte activable au clavier, des gabarits HTML découpés en petits morceaux lisibles au lieu de lignes de plusieurs centaines de caractères.
+- La liste des thèmes n’est plus recopiée trois fois : le filtre et le formulaire de création sont remplis à partir de `data.js`, et la couleur de chaque carte de thème vient aussi de `data.js` (le champ `color` n’était pas utilisé jusqu’ici). Les listes de thèmes suivent désormais l’ordre de l’accueil ; « Histoire » est donc le thème proposé par défaut dans le formulaire.
+- Sécurité renforcée : plus aucun style en ligne dans le HTML généré, ce qui permet de retirer `'unsafe-inline'` de la politique de sécurité (`_headers`).
+- Correction : quand deux messages s’enchaînaient rapidement (par exemple deux suppressions), le second disparaissait trop tôt.
+- Aucun autre changement de comportement ou d’apparence. Vérifié par les 26 tests existants, et par 3 nouveaux tests (absence de style bloqué pendant une partie, listes de thèmes issues de `data.js`, durée des messages), qui échouent avec l’ancien code.
 
 ### 2026-12-15 à 15:25 — Polices locales et tests automatiques
 

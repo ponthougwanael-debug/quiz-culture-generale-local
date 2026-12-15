@@ -1,18 +1,15 @@
+// Logique de Quizorama. Les thèmes et les quiz préconçus sont dans data.js,
+// qui doit être chargé avant ce fichier.
+
+// ---------------------------------------------------------------------------
+// Outils généraux
+// ---------------------------------------------------------------------------
 const STORAGE = "quizorama-community-v1";
 const SCORES_STORAGE = "quizorama-scores-v1";
-let current = null,
-  currentOptions = [],
-  questionIndex = 0,
-  score = 0,
-  locked = false;
-const themeGrid = document.querySelector("#theme-grid"),
-  communityGrid = document.querySelector("#community-grid"),
-  playView = document.querySelector("#play-view"),
-  main = document.querySelector("#app"),
-  dialog = document.querySelector("#create-dialog"),
-  communitySearch = document.querySelector("#community-search"),
-  communityTheme = document.querySelector("#community-theme"),
-  communityStatus = document.querySelector("#community-status");
+
+const $ = (selector) => document.querySelector(selector);
+
+// Échappe le texte avant de l'insérer dans du HTML.
 function esc(s) {
   return String(s).replace(
     /[&<>"']/g,
@@ -22,15 +19,56 @@ function esc(s) {
       ],
   );
 }
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+const lower = (text) => text.toLocaleLowerCase("fr");
+// « 1 question », « 2 questions ».
+const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
+// Rend un élément activable à la souris et au clavier (Entrée, Espace).
+function onActivate(el, action) {
+  el.addEventListener("click", action);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      action();
+    }
+  });
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+let toastTimer;
+function showToast(text) {
+  const toast = $("#toast");
+  toast.textContent = text;
+  toast.classList.add("show");
+  // Un nouveau message repart pour une durée complète.
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+// ---------------------------------------------------------------------------
+// Stockage dans le navigateur
+// ---------------------------------------------------------------------------
 function readStorage(key, fallback) {
   try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
     return fallback;
   }
 }
-const isText = (v) => typeof v === "string" && v.trim() !== "";
+// Renvoie false si le stockage est indisponible (navigation privée, quota).
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Les données du navigateur peuvent être abîmées ou modifiées à la main :
 // on ignore tout quiz qui n'a pas la forme attendue au lieu de planter.
 function isValidQuiz(quiz) {
@@ -56,6 +94,11 @@ function getCommunity() {
   const list = readStorage(STORAGE, []);
   return Array.isArray(list) ? list.filter(isValidQuiz) : [];
 }
+const saveCommunity = (list) => writeStorage(STORAGE, list);
+
+// ---------------------------------------------------------------------------
+// Meilleurs scores
+// ---------------------------------------------------------------------------
 function getScores() {
   const scores = readStorage(SCORES_STORAGE, {});
   return scores && typeof scores === "object" && !Array.isArray(scores)
@@ -73,13 +116,10 @@ function getBestScore(quizId) {
 function saveBestScore(quizId, newScore, total) {
   const previous = getBestScore(quizId);
   if (!previous || newScore / total > previous.score / previous.total) {
-    const scores = getScores();
-    scores[quizId] = { score: newScore, total };
-    try {
-      localStorage.setItem(SCORES_STORAGE, JSON.stringify(scores));
-    } catch {
-      // Stockage indisponible (navigation privée, quota) : on continue sans.
-    }
+    writeStorage(SCORES_STORAGE, {
+      ...getScores(),
+      [quizId]: { score: newScore, total },
+    });
   }
   return previous;
 }
@@ -87,25 +127,29 @@ function deleteBestScore(quizId) {
   const scores = getScores();
   if (!(quizId in scores)) return;
   delete scores[quizId];
-  try {
-    localStorage.setItem(SCORES_STORAGE, JSON.stringify(scores));
-  } catch {
-    // Stockage indisponible : rien à faire.
-  }
+  writeStorage(SCORES_STORAGE, scores);
 }
 function bestScoreText(quizId) {
   const best = getBestScore(quizId);
   return best ? `Meilleur score : ${best.score} / ${best.total}` : "";
 }
-// Mélange de Fisher-Yates : chaque ordre a la même probabilité.
-function shuffle(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+
+// ---------------------------------------------------------------------------
+// Accueil : thèmes et quiz communautaires
+// ---------------------------------------------------------------------------
+const themeGrid = $("#theme-grid"),
+  communityGrid = $("#community-grid"),
+  communitySearch = $("#community-search"),
+  communityTheme = $("#community-theme"),
+  communityStatus = $("#community-status"),
+  main = $("#app");
+
+// Les listes de thèmes du filtre et du formulaire viennent de data.js.
+function fillThemeSelects() {
+  for (const select of [communityTheme, $("#quiz-theme")])
+    select.append(...THEME_INFO.map((t) => new Option(t.name)));
 }
+
 // Sous le nom du thème : le meilleur score s'il n'y a qu'un quiz,
 // sinon le nombre de quiz et combien ont déjà été joués.
 function themeBestScore(theme) {
@@ -118,109 +162,169 @@ function themeBestScore(theme) {
   }
   return text ? `<small class="best-score">${esc(text)}</small>` : "";
 }
+const themeCard = (t) =>
+  `<article class="theme-card" data-theme="${esc(t.name)}" tabindex="0" role="button" aria-label="Jouer aux quiz de ${esc(t.name)}">` +
+  `<span class="theme-icon">${t.icon}</span><strong>${esc(t.name)}</strong>` +
+  `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
+  `<span class="theme-arrow">↗</span></article>`;
+
 function renderThemes() {
-  themeGrid.innerHTML = THEME_INFO.map(
-    (t) =>
-      `<article class="theme-card" data-theme="${esc(t.name)}" tabindex="0" role="button" aria-label="Jouer aux quiz de ${esc(t.name)}"><span class="theme-icon">${t.icon}</span><strong>${esc(t.name)}</strong><small>${esc(t.count)}</small>${themeBestScore(t.name)}<span class="theme-arrow">↗</span></article>`,
-  ).join("");
-  themeGrid.querySelectorAll(".theme-card").forEach((el) => {
-    el.addEventListener("click", () => showTheme(el.dataset.theme));
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        showTheme(el.dataset.theme);
-      }
-    });
+  themeGrid.innerHTML = THEME_INFO.map(themeCard).join("");
+  themeGrid.querySelectorAll(".theme-card").forEach((el, i) => {
+    // Couleur posée en JavaScript : autorisée par la politique de sécurité,
+    // contrairement à un attribut style dans le HTML.
+    el.style.background = THEME_INFO[i].color;
+    onActivate(el, () => showTheme(el.dataset.theme));
   });
 }
+
+// En-tête commun aux cartes de quiz : thème et nombre de questions.
+const quizMeta = (q) =>
+  `<div class="quiz-meta"><span class="tag">${esc(q.theme)}</span>` +
+  `<span class="quiz-count">${plural(q.questions.length, "question")}</span></div>` +
+  `<h3>${esc(q.title)}</h3>`;
+
+const communityCard = (q) =>
+  `<article class="quiz-card community-card" data-id="${esc(q.id)}">${quizMeta(q)}` +
+  `<p>${esc(bestScoreText(q.id) || "Créé sur cet appareil")}</p>` +
+  `<div class="card-actions">` +
+  `<button class="button button-dark card-play" type="button" data-action="play">Jouer <span>↗</span></button>` +
+  `<button class="text-button" type="button" data-action="edit" aria-label="Modifier le quiz ${esc(q.title)}">Modifier</button>` +
+  `<button class="text-button danger" type="button" data-action="delete" aria-label="Supprimer le quiz ${esc(q.title)}">Supprimer</button>` +
+  `</div></article>`;
+
+const emptyState = (title, text) =>
+  `<div class="empty-state"><strong>${title}</strong>${text}</div>`;
+
 function renderCommunity() {
-  const qs = getCommunity(),
-    term = communitySearch.value.trim().toLocaleLowerCase("fr"),
+  const all = getCommunity(),
+    term = lower(communitySearch.value.trim()),
     theme = communityTheme.value;
-  const filtered = qs.filter(
+  const shown = all.filter(
     (q) =>
       (!theme || q.theme === theme) &&
-      (!term ||
-        q.title.toLocaleLowerCase("fr").includes(term) ||
-        q.theme.toLocaleLowerCase("fr").includes(term)),
+      (!term || lower(q.title).includes(term) || lower(q.theme).includes(term)),
   );
-  communityStatus.textContent = filtered.length
-    ? `${filtered.length} quiz affiché${filtered.length > 1 ? "s" : ""}${filtered.length !== qs.length ? " sur " + qs.length : ""}.`
-    : qs.length
-      ? "Aucun quiz ne correspond à votre recherche."
-      : "";
-  if (!filtered.length) {
-    communityGrid.innerHTML = qs.length
-      ? '<div class="empty-state"><strong>Aucun résultat.</strong>Essayez un autre mot ou changez le thème.</div>'
-      : '<div class="empty-state"><strong>Votre coin est encore tout neuf.</strong>Créez un quiz maison pour le voir apparaître ici.</div>';
-    return;
+  if (shown.length) {
+    communityStatus.textContent = `${shown.length} quiz affiché${shown.length > 1 ? "s" : ""}${shown.length !== all.length ? ` sur ${all.length}` : ""}.`;
+    communityGrid.innerHTML = shown.map(communityCard).join("");
+  } else if (all.length) {
+    communityStatus.textContent = "Aucun quiz ne correspond à votre recherche.";
+    communityGrid.innerHTML = emptyState(
+      "Aucun résultat.",
+      "Essayez un autre mot ou changez le thème.",
+    );
+  } else {
+    communityStatus.textContent = "";
+    communityGrid.innerHTML = emptyState(
+      "Votre coin est encore tout neuf.",
+      "Créez un quiz maison pour le voir apparaître ici.",
+    );
   }
-  communityGrid.innerHTML = filtered
-    .map(
-      (q) =>
-        `<article class="quiz-card community-card" data-id="${esc(q.id)}"><div class="quiz-meta"><span class="tag">${esc(q.theme)}</span><span class="quiz-count">${q.questions.length} question${q.questions.length > 1 ? "s" : ""}</span></div><h3>${esc(q.title)}</h3><p>${esc(bestScoreText(q.id) || "Créé sur cet appareil")}</p><div class="card-actions"><button class="button button-dark card-play" type="button" data-action="play">Jouer <span>↗</span></button><button class="text-button" type="button" data-action="edit" aria-label="Modifier le quiz ${esc(q.title)}">Modifier</button><button class="text-button danger" type="button" data-action="delete" aria-label="Supprimer le quiz ${esc(q.title)}">Supprimer</button></div></article>`,
-    )
-    .join("");
 }
+
 // Un seul écouteur pour tous les boutons des cartes communautaires.
 communityGrid.addEventListener("click", (e) => {
   const button = e.target.closest("button[data-action]");
   if (!button) return;
-  const quiz = getCommunity().find(
-    (q) => q.id === button.closest(".quiz-card").dataset.id,
-  );
+  const id = button.closest(".quiz-card").dataset.id;
+  const quiz = getCommunity().find((q) => q.id === id);
   if (!quiz) return;
-  if (button.dataset.action === "play") startQuiz(quiz);
-  else if (button.dataset.action === "edit") openEditor(quiz);
-  else if (button.dataset.action === "delete") deleteQuiz(quiz);
+  const actions = { play: startQuiz, edit: openEditor, delete: deleteQuiz };
+  actions[button.dataset.action]?.(quiz);
 });
+communitySearch.addEventListener("input", renderCommunity);
+communityTheme.addEventListener("change", renderCommunity);
+
+// ---------------------------------------------------------------------------
+// Partie en cours
+// ---------------------------------------------------------------------------
+const playView = $("#play-view");
+let current = null,
+  currentOptions = [],
+  questionIndex = 0,
+  score = 0,
+  locked = false;
+
+// Choix d'un quiz quand le thème en propose plusieurs.
 function showTheme(theme) {
   const available = QUIZZES.filter((q) => q.theme === theme);
-  if (available.length === 1) {
-    startQuiz(available[0]);
-    return;
-  }
+  if (available.length === 1) return startQuiz(available[0]);
   showPlayView();
-  playView.innerHTML = `<div class="play-top"><button class="text-button" id="back-home">← Retour à l’accueil</button><span class="progress-label">CHOISIR UN QUIZ</span></div><p class="eyebrow">${esc(theme.toUpperCase())}</p><h1>À vous de choisir.</h1><div class="quiz-grid" style="margin-top:24px">${available.map((q) => `<article class="quiz-card" tabindex="0" role="button" data-id="${q.id}"><div class="quiz-meta"><span class="tag">${esc(q.theme)}</span><span class="quiz-count">${q.questions.length} questions</span></div><h3>${esc(q.title)}</h3><p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play">↗</span></article>`).join("")}</div>`;
-  document.querySelector("#back-home").onclick = leavePlayView;
+  playView.innerHTML =
+    `<div class="play-top"><button class="text-button" id="back-home">← Retour à l’accueil</button>` +
+    `<span class="progress-label">CHOISIR UN QUIZ</span></div>` +
+    `<p class="eyebrow">${esc(theme.toUpperCase())}</p><h1>À vous de choisir.</h1>` +
+    `<div class="quiz-grid theme-quiz-grid">${available
+      .map(
+        (q) =>
+          `<article class="quiz-card" tabindex="0" role="button" data-id="${esc(q.id)}">${quizMeta(q)}` +
+          `<p>${esc(bestScoreText(q.id) || "Quiz préparé pour vous")}</p><span class="quiz-play">↗</span></article>`,
+      )
+      .join("")}</div>`;
+  $("#back-home").onclick = leavePlayView;
   playView.querySelectorAll(".quiz-card").forEach((el) => {
-    const start = () => startQuiz(QUIZZES.find((q) => q.id === el.dataset.id));
-    el.addEventListener("click", start);
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        start();
-      }
-    });
+    onActivate(el, () =>
+      startQuiz(QUIZZES.find((q) => q.id === el.dataset.id)),
+    );
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  scrollToTop();
 }
-function startQuiz(q) {
-  if (!q || !q.questions?.length) return;
-  current = q;
+
+function startQuiz(quiz) {
+  if (!quiz?.questions?.length) return;
+  current = quiz;
   questionIndex = 0;
   score = 0;
-  locked = false;
-  currentOptions = q.questions.map((question) => shuffle(question.options));
+  currentOptions = quiz.questions.map((question) => shuffle(question.options));
   showPlayView();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  scrollToTop();
   renderQuestion();
 }
+
+// Mélange de Fisher-Yates : chaque ordre a la même probabilité.
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function renderQuestion() {
-  const q = current.questions[questionIndex];
+  const q = current.questions[questionIndex],
+    total = current.questions.length,
+    isLast = questionIndex === total - 1;
   locked = false;
-  playView.innerHTML = `<div class="play-top"><button class="text-button" id="quit">← Quitter le quiz</button><span class="progress-label">${questionIndex + 1} / ${current.questions.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${(questionIndex / current.questions.length) * 100}%"></div></div><p class="eyebrow">${esc(current.theme.toUpperCase())}</p><h1>${esc(q.q)}</h1><div class="answer-grid">${currentOptions[questionIndex].map((a, i) => `<button class="answer-option" data-answer="${esc(a)}"><span style="color:#9a9b92;margin-right:10px">${String.fromCharCode(65 + i)}</span>${esc(a)}</button>`).join("")}</div><p class="feedback" id="feedback" aria-live="polite"></p><button class="button button-dark next-button hidden" id="next">${questionIndex === current.questions.length - 1 ? "Voir mon résultat" : "Question suivante"} <span>→</span></button>`;
-  document.querySelector("#quit").onclick = leavePlayView;
+  const answers = currentOptions[questionIndex]
+    .map(
+      (a, i) =>
+        `<button class="answer-option" data-answer="${esc(a)}">` +
+        `<span class="answer-letter">${String.fromCharCode(65 + i)}</span>${esc(a)}</button>`,
+    )
+    .join("");
+  playView.innerHTML =
+    `<div class="play-top"><button class="text-button" id="quit">← Quitter le quiz</button>` +
+    `<span class="progress-label">${questionIndex + 1} / ${total}</span></div>` +
+    `<div class="progress-track"><div class="progress-fill"></div></div>` +
+    `<p class="eyebrow">${esc(current.theme.toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
+    `<div class="answer-grid">${answers}</div>` +
+    `<p class="feedback" id="feedback" aria-live="polite"></p>` +
+    `<button class="button button-dark next-button hidden" id="next">${isLast ? "Voir mon résultat" : "Question suivante"} <span>→</span></button>`;
+  playView.querySelector(".progress-fill").style.width =
+    `${(questionIndex / total) * 100}%`;
+  $("#quit").onclick = leavePlayView;
   playView
     .querySelectorAll(".answer-option")
     .forEach((b) => (b.onclick = () => chooseAnswer(b)));
-  document.querySelector("#next").onclick = () => {
-    if (questionIndex < current.questions.length - 1) {
-      questionIndex++;
-      renderQuestion();
-    } else renderResult();
+  $("#next").onclick = () => {
+    if (isLast) return renderResult();
+    questionIndex++;
+    renderQuestion();
   };
 }
+
 function chooseAnswer(button) {
   if (locked) return;
   locked = true;
@@ -232,46 +336,58 @@ function chooseAnswer(button) {
     if (b.dataset.answer === q.answer) b.classList.add("correct");
   });
   if (!correct) button.classList.add("incorrect");
-  const fb = document.querySelector("#feedback");
-  fb.className = "feedback " + (correct ? "ok" : "no");
-  fb.innerHTML =
+  const feedback = $("#feedback");
+  feedback.className = `feedback ${correct ? "ok" : "no"}`;
+  feedback.textContent =
     (correct ? "Bien joué ! " : "Pas tout à fait. ") +
-    esc(q.fact || `La bonne réponse était : ${q.answer}`);
-  document.querySelector("#next").classList.remove("hidden");
+    (q.fact || `La bonne réponse était : ${q.answer}`);
+  $("#next").classList.remove("hidden");
 }
+
+function resultMessage(percent) {
+  if (percent === 100) return "Incroyable, sans faute !";
+  if (percent >= 70) return "Bravo, vous en savez un rayon !";
+  if (percent >= 40) return "Bien joué, votre curiosité grandit !";
+  return "Chaque quiz est une nouvelle découverte !";
+}
+
+function wikipediaLink(question) {
+  const subject = question.wiki || question.answer;
+  const url =
+    "https://fr.wikipedia.org/w/index.php?search=" +
+    encodeURIComponent(subject);
+  return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${esc(subject)} <span aria-hidden="true">↗</span></a></li>`;
+}
+
 function renderResult() {
-  const percent = Math.round((score / current.questions.length) * 100),
-    message =
-      percent === 100
-        ? "Incroyable, sans faute !"
-        : percent >= 70
-          ? "Bravo, vous en savez un rayon !"
-          : percent >= 40
-            ? "Bien joué, votre curiosité grandit !"
-            : "Chaque quiz est une nouvelle découverte !";
   const total = current.questions.length,
+    percent = Math.round((score / total) * 100),
     previous = saveBestScore(current.id, score, total),
-    isRecord = previous && score / total > previous.score / previous.total,
-    best = getBestScore(current.id),
-    recordText = isRecord
-      ? `Nouveau record ! Votre ancien meilleur score était de ${previous.score} / ${previous.total}.`
-      : previous
-        ? `Votre meilleur score : ${best.score} / ${best.total}.`
-        : "Premier score enregistré sur cet appareil.";
-  const wikipediaLinks = current.questions
-    .map((q) => {
-      const searchTerm = q.wiki || q.answer;
-      const url =
-        "https://fr.wikipedia.org/w/index.php?search=" +
-        encodeURIComponent(searchTerm);
-      return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${esc(searchTerm)} <span aria-hidden="true">↗</span></a></li>`;
-    })
-    .join("");
-  playView.innerHTML = `<div class="result-card"><div class="result-icon">${percent === 100 ? "🏆" : percent >= 50 ? "🎉" : "🌱"}</div><p class="eyebrow">QUIZ TERMINÉ · ${esc(current.title.toUpperCase())}</p><h1>${message}</h1><div class="result-score">${score} / ${current.questions.length}</div><p>${percent}% de bonnes réponses.<br>${esc(recordText)}</p><section class="result-wikipedia"><h2>Envie d’en savoir davantage ?</h2><p>Explorez les réponses sur Wikipédia :</p><ul>${wikipediaLinks}</ul></section><div class="result-actions"><button class="button button-dark" id="replay">Rejouer <span>↻</span></button><button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
-  document.querySelector("#replay").onclick = () => startQuiz(current);
-  document.querySelector("#home").onclick = leavePlayView;
+    best = getBestScore(current.id);
+  let recordText = "Premier score enregistré sur cet appareil.";
+  if (previous && score / total > previous.score / previous.total)
+    recordText = `Nouveau record ! Votre ancien meilleur score était de ${previous.score} / ${previous.total}.`;
+  else if (previous)
+    recordText = `Votre meilleur score : ${best.score} / ${best.total}.`;
+  const icon = percent === 100 ? "🏆" : percent >= 50 ? "🎉" : "🌱";
+  playView.innerHTML =
+    `<div class="result-card"><div class="result-icon">${icon}</div>` +
+    `<p class="eyebrow">QUIZ TERMINÉ · ${esc(current.title.toUpperCase())}</p>` +
+    `<h1>${resultMessage(percent)}</h1><div class="result-score">${score} / ${total}</div>` +
+    `<p>${percent}% de bonnes réponses.<br>${esc(recordText)}</p>` +
+    `<section class="result-wikipedia"><h2>Envie d’en savoir davantage ?</h2>` +
+    `<p>Explorez les réponses sur Wikipédia :</p><ul>${current.questions.map(wikipediaLink).join("")}</ul></section>` +
+    `<div class="result-actions"><button class="button button-dark" id="replay">Rejouer <span>↻</span></button>` +
+    `<button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
+  $("#replay").onclick = () => startQuiz(current);
+  $("#home").onclick = leavePlayView;
 }
+
+// ---------------------------------------------------------------------------
+// Navigation entre l'accueil et la vue de jeu
+// ---------------------------------------------------------------------------
 const isPlaying = () => !playView.classList.contains("hidden");
+
 // Entrer dans la vue de jeu ajoute une étape à l'historique du navigateur,
 // pour que le bouton « Précédent » ramène à l'accueil au lieu de quitter le site.
 function showPlayView() {
@@ -285,45 +401,38 @@ function showHome() {
   renderThemes();
   renderCommunity();
 }
-function backHome() {
-  showHome();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
 // Boutons « Quitter » / « Retour » : on revient dans l'historique si possible,
 // pour ne pas laisser une étape « jeu » fantôme derrière soi.
 function leavePlayView() {
   if (history.state?.view === "play") history.back();
-  else backHome();
+  else {
+    showHome();
+    scrollToTop();
+  }
 }
 window.addEventListener("popstate", () => {
-  if (isPlaying()) backHome();
+  if (!isPlaying()) return;
+  showHome();
+  scrollToTop();
 });
 // Liens du menu, du logo et du pied de page pendant une partie :
 // on réaffiche l'accueil avant que le navigateur ne fasse défiler vers l'ancre.
 document.addEventListener("click", (e) => {
-  const link = e.target.closest('a[href^="#"]');
-  if (link && isPlaying()) showHome();
+  if (e.target.closest('a[href^="#"]') && isPlaying()) showHome();
 });
-function showToast(text) {
-  const t = document.querySelector("#toast");
-  t.textContent = text;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2600);
-}
+
 // ---------------------------------------------------------------------------
 // Création, modification et suppression des quiz communautaires
 // ---------------------------------------------------------------------------
 const MAX_QUESTIONS = 20;
-const createForm = document.querySelector("#create-form"),
-  questionList = document.querySelector("#question-list"),
-  addQuestionButton = document.querySelector("#add-question"),
-  formError = document.querySelector("#form-error");
+const dialog = $("#create-dialog"),
+  createForm = $("#create-form"),
+  questionList = $("#question-list"),
+  addQuestionButton = $("#add-question"),
+  formError = $("#form-error");
 let editingId = null,
   fieldCounter = 0;
 
-function lower(text) {
-  return text.toLocaleLowerCase("fr");
-}
 // Découpe les autres réponses, retire les vides, les doublons et la bonne
 // réponse (sans tenir compte des majuscules).
 function parseDistractors(raw, answer) {
@@ -341,22 +450,29 @@ const defaultFact = (answer) => `La bonne réponse est : ${answer}`;
 
 function addQuestionBlock(question = null) {
   const n = ++fieldCounter;
-  const answer = question?.answer ?? "";
-  const others = question
-    ? question.options.filter((o) => o !== question.answer).join(", ")
-    : "";
-  const fact =
-    question && question.fact !== defaultFact(question.answer)
-      ? question.fact
-      : "";
   const block = document.createElement("fieldset");
   block.className = "question-block";
-  block.innerHTML = `<legend></legend><button class="text-button remove-question" type="button">Retirer</button><label for="q-text-${n}">Votre question</label><input id="q-text-${n}" class="q-text" maxlength="180" placeholder="Ex. Quelle planète est surnommée la planète rouge ?" required><label for="q-answer-${n}">Bonne réponse</label><input id="q-answer-${n}" class="q-answer" maxlength="100" placeholder="Ex. Mars" required><label for="q-options-${n}">Autres réponses (séparées par des virgules)</label><input id="q-options-${n}" class="q-options" maxlength="200" placeholder="Vénus, Jupiter, Mercure" required><label for="q-fact-${n}">Explication <span class="optional">(facultative)</span></label><input id="q-fact-${n}" class="q-fact" maxlength="220" placeholder="Ex. Sa poussière riche en fer lui donne sa couleur.">`;
-  // Valeurs posées via .value : pas d'injection de HTML possible.
-  block.querySelector(".q-text").value = question?.q ?? "";
-  block.querySelector(".q-answer").value = answer;
-  block.querySelector(".q-options").value = others;
-  block.querySelector(".q-fact").value = fact ?? "";
+  block.innerHTML =
+    `<legend></legend><button class="text-button remove-question" type="button">Retirer</button>` +
+    `<label for="q-text-${n}">Votre question</label>` +
+    `<input id="q-text-${n}" class="q-text" maxlength="180" placeholder="Ex. Quelle planète est surnommée la planète rouge ?" required>` +
+    `<label for="q-answer-${n}">Bonne réponse</label>` +
+    `<input id="q-answer-${n}" class="q-answer" maxlength="100" placeholder="Ex. Mars" required>` +
+    `<label for="q-options-${n}">Autres réponses (séparées par des virgules)</label>` +
+    `<input id="q-options-${n}" class="q-options" maxlength="200" placeholder="Vénus, Jupiter, Mercure" required>` +
+    `<label for="q-fact-${n}">Explication <span class="optional">(facultative)</span></label>` +
+    `<input id="q-fact-${n}" class="q-fact" maxlength="220" placeholder="Ex. Sa poussière riche en fer lui donne sa couleur.">`;
+  if (question) {
+    // Valeurs posées via .value : pas d'injection de HTML possible.
+    block.querySelector(".q-text").value = question.q;
+    block.querySelector(".q-answer").value = question.answer;
+    block.querySelector(".q-options").value = question.options
+      .filter((o) => o !== question.answer)
+      .join(", ");
+    // L'explication par défaut n'est pas reproposée : elle sera recalculée.
+    if (question.fact && question.fact !== defaultFact(question.answer))
+      block.querySelector(".q-fact").value = question.fact;
+  }
   block.querySelector(".remove-question").addEventListener("click", () => {
     block.remove();
     updateQuestionBlocks();
@@ -370,109 +486,78 @@ function addQuestionBlock(question = null) {
 function updateQuestionBlocks() {
   const blocks = [...questionList.querySelectorAll(".question-block")];
   blocks.forEach((block, i) => {
+    const remove = block.querySelector(".remove-question");
     block.querySelector("legend").textContent = `Question ${i + 1}`;
-    block.querySelector(".remove-question").hidden = blocks.length === 1;
-    block
-      .querySelector(".remove-question")
-      .setAttribute("aria-label", `Retirer la question ${i + 1}`);
+    remove.hidden = blocks.length === 1;
+    remove.setAttribute("aria-label", `Retirer la question ${i + 1}`);
   });
   addQuestionButton.hidden = blocks.length >= MAX_QUESTIONS;
 }
+
 function openEditor(quiz = null) {
   editingId = quiz?.id ?? null;
   createForm.reset();
   formError.textContent = "";
   questionList.innerHTML = "";
-  document.querySelector("#create-heading").textContent = quiz
+  $("#create-heading").textContent = quiz
     ? "Modifier le quiz"
     : "Créer un quiz";
-  document.querySelector("#create-submit").firstChild.textContent = quiz
+  $("#create-submit").firstChild.textContent = quiz
     ? "Enregistrer les modifications "
     : "Enregistrer mon quiz ";
   if (quiz) {
-    document.querySelector("#quiz-title").value = quiz.title;
-    document.querySelector("#quiz-theme").value = quiz.theme;
+    $("#quiz-title").value = quiz.title;
+    $("#quiz-theme").value = quiz.theme;
     quiz.questions.forEach((q) => addQuestionBlock(q));
   } else addQuestionBlock();
   dialog.showModal();
 }
+
 function showFormError(message, field) {
   formError.textContent = message;
   field?.focus();
 }
-function saveCommunity(list) {
-  try {
-    localStorage.setItem(STORAGE, JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
-}
-function deleteQuiz(quiz) {
-  if (
-    !confirm(
-      `Supprimer le quiz « ${quiz.title} » ? Cette action est définitive.`,
-    )
-  )
-    return;
-  if (!saveCommunity(getCommunity().filter((q) => q.id !== quiz.id))) {
-    showToast("Impossible de modifier les données de ce navigateur.");
-    return;
-  }
-  deleteBestScore(quiz.id);
-  renderCommunity();
-  showToast("Le quiz a été supprimé.");
+
+// Lit une question du formulaire. Renvoie la question, ou affiche l'erreur
+// sur le bon champ et renvoie null.
+function readQuestionBlock(block, i) {
+  const field = (cls) => block.querySelector(cls),
+    q = field(".q-text").value.trim(),
+    answer = field(".q-answer").value.trim(),
+    distractors = parseDistractors(field(".q-options").value, answer),
+    fact = field(".q-fact").value.trim(),
+    error = (text, cls) => {
+      showFormError(`Question ${i + 1} : ${text}`, field(cls));
+      return null;
+    };
+  if (!q) return error("écrivez la question.", ".q-text");
+  if (!answer) return error("indiquez la bonne réponse.", ".q-answer");
+  if (distractors.length < 2)
+    return error(
+      "ajoutez au moins deux autres réponses, différentes de la bonne réponse.",
+      ".q-options",
+    );
+  return {
+    q,
+    options: [answer, ...distractors.slice(0, 3)],
+    answer,
+    fact: fact || defaultFact(answer),
+  };
 }
 
-document.querySelector("#create-open").onclick = () => openEditor();
-document.querySelector("#create-close").onclick = () => dialog.close();
-dialog.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close();
-});
-addQuestionButton.addEventListener("click", () => {
-  addQuestionBlock().querySelector(".q-text").focus();
-});
-communitySearch.addEventListener("input", renderCommunity);
-communityTheme.addEventListener("change", renderCommunity);
-createForm.addEventListener("submit", (e) => {
-  e.preventDefault();
+function saveQuizFromForm() {
   formError.textContent = "";
-  const title = document.querySelector("#quiz-title").value.trim(),
-    theme = document.querySelector("#quiz-theme").value,
-    blocks = [...questionList.querySelectorAll(".question-block")],
+  const title = $("#quiz-title").value.trim(),
+    theme = $("#quiz-theme").value,
     questions = [];
   if (!title)
-    return showFormError(
-      "Donnez un titre à votre quiz.",
-      document.querySelector("#quiz-title"),
-    );
-  for (const [i, block] of blocks.entries()) {
-    const field = (cls) => block.querySelector(cls),
-      q = field(".q-text").value.trim(),
-      answer = field(".q-answer").value.trim(),
-      distractors = parseDistractors(field(".q-options").value, answer),
-      fact = field(".q-fact").value.trim();
-    if (!q)
-      return showFormError(
-        `Question ${i + 1} : écrivez la question.`,
-        field(".q-text"),
-      );
-    if (!answer)
-      return showFormError(
-        `Question ${i + 1} : indiquez la bonne réponse.`,
-        field(".q-answer"),
-      );
-    if (distractors.length < 2)
-      return showFormError(
-        `Question ${i + 1} : ajoutez au moins deux autres réponses, différentes de la bonne réponse.`,
-        field(".q-options"),
-      );
-    questions.push({
-      q,
-      options: [answer, ...distractors.slice(0, 3)],
-      answer,
-      fact: fact || defaultFact(answer),
-    });
+    return showFormError("Donnez un titre à votre quiz.", $("#quiz-title"));
+  for (const [i, block] of [
+    ...questionList.querySelectorAll(".question-block"),
+  ].entries()) {
+    const question = readQuestionBlock(block, i);
+    if (!question) return;
+    questions.push(question);
   }
   const list = getCommunity();
   const existing = list.find((q) => q.id === editingId);
@@ -491,7 +576,40 @@ createForm.addEventListener("submit", (e) => {
       ? "Vos modifications ont été enregistrées."
       : "Votre quiz a bien été enregistré sur cet appareil.",
   );
-  document.querySelector("#communaute").scrollIntoView({ behavior: "smooth" });
+  $("#communaute").scrollIntoView({ behavior: "smooth" });
+}
+
+function deleteQuiz(quiz) {
+  if (
+    !confirm(
+      `Supprimer le quiz « ${quiz.title} » ? Cette action est définitive.`,
+    )
+  )
+    return;
+  if (!saveCommunity(getCommunity().filter((q) => q.id !== quiz.id)))
+    return showToast("Impossible de modifier les données de ce navigateur.");
+  deleteBestScore(quiz.id);
+  renderCommunity();
+  showToast("Le quiz a été supprimé.");
+}
+
+$("#create-open").onclick = () => openEditor();
+$("#create-close").onclick = () => dialog.close();
+// Un clic sur le fond assombri ferme la fenêtre.
+dialog.addEventListener("click", (e) => {
+  if (e.target === dialog) dialog.close();
 });
+addQuestionButton.addEventListener("click", () => {
+  addQuestionBlock().querySelector(".q-text").focus();
+});
+createForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveQuizFromForm();
+});
+
+// ---------------------------------------------------------------------------
+// Démarrage
+// ---------------------------------------------------------------------------
+fillThemeSelects();
 renderThemes();
 renderCommunity();

@@ -353,29 +353,14 @@ a {
   display: block;
   margin-top: 5px;
 }
+.theme-quiz-grid {
+  margin-top: 24px;
+}
 .theme-arrow {
   position: absolute;
   right: 16px;
   bottom: 15px;
   font-size: 17px;
-}
-.theme-card:nth-child(1) {
-  background: #e8e6ff;
-}
-.theme-card:nth-child(2) {
-  background: #ffe0d2;
-}
-.theme-card:nth-child(3) {
-  background: #dff0c3;
-}
-.theme-card:nth-child(4) {
-  background: #cfe9f6;
-}
-.theme-card:nth-child(5) {
-  background: #fae8b0;
-}
-.theme-card:nth-child(6) {
-  background: #f3dcef;
 }
 .community-section {
   padding-top: 38px;
@@ -555,6 +540,10 @@ footer .brand-icon {
   font: 600 13px "DM Sans";
   cursor: pointer;
   transition: all 0.15s;
+}
+.answer-letter {
+  color: #9a9b92;
+  margin-right: 10px;
 }
 .answer-option:hover {
   border-color: #a3be4d;

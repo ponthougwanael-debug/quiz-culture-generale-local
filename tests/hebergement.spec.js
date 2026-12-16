@@ -56,3 +56,22 @@ test("la configuration Cloudflare sert le dépôt avec ses exclusions", () => {
   expect(config.assets.directory).toBe("./");
   expect(config.main).toBeUndefined(); // site statique, sans code serveur
 });
+
+test("l'adresse du site est la même partout", () => {
+  const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8");
+  const adresse = "https://quiz-culture-generale-local.quizorama.workers.dev/";
+  // Balises d'aperçu de index.html (canonical, og:url, og:image)…
+  const index = lire("index.html");
+  const adresses = [...index.matchAll(/https:\/\/[^"/]+\.workers\.dev\//g)];
+  expect(adresses.length).toBe(3);
+  for (const [a] of adresses) expect(a).toBe(adresse);
+  // … et lien du README.
+  expect(lire("README.md")).toContain(adresse.slice(0, -1));
+  // L'ancienne adresse, qui contenait un nom de personne, a disparu.
+  const fichiers = execSync("git ls-files", { cwd: racine, encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /\.(html|js|md|json|jsonc)$/.test(f))
+    .filter((f) => f !== "tests/hebergement.spec.js"); // ce test la cite
+  for (const f of fichiers)
+    expect(lire(f), f).not.toContain("ponthou-gwanael.workers.dev");
+});

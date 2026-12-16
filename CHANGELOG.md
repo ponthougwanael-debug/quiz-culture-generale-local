@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-16 à 08:37 — Nouvelle adresse du site
+
+- Le site a une nouvelle adresse, sans nom de personne : https://quiz-culture-generale-local.quizorama.workers.dev. L’ancienne adresse ne fonctionne plus.
+- Les balises d’aperçu de `index.html` (adresse canonique, lien et image affichés lors d’un partage) et le README pointent vers cette nouvelle adresse.
+- Nouveau test : l’adresse est la même dans `index.html` et dans le README, et l’ancienne adresse n’apparaît plus nulle part.
+
 ### 2026-12-15 à 19:44 — Tests des fonctions de calcul
 
 - Nouveau fichier `tests/fonctions.spec.js` : les fonctions de `app.js` qui ne touchent pas à l’affichage sont testées directement, sans passer par les clics. Cela couvre l’échappement du HTML, l’accord des pluriels, le découpage des « autres réponses », la validation et le nettoyage des quiz importés (limites de longueur, nombre de choix, choix en double, thème inconnu), l’encodage des liens de partage et son décodage (y compris un lien abîmé), le mélange des réponses et le tirage des questions au hasard.

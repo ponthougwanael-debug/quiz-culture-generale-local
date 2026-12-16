@@ -42,6 +42,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -54,6 +55,14 @@
         <a class="nav-link active" href="#accueil">Découvrir</a
         ><a class="nav-link" href="#mes-quiz">Mes quiz</a>
       </nav>
+      <label class="sr-only" for="theme-select">Style du site</label>
+      <select class="theme-select" id="theme-select">
+        <option value="auto">Automatique</option>
+        <option value="clair">Clair</option>
+        <option value="sombre">Sombre</option>
+        <option value="ocean">Océan</option>
+        <option value="rose">Rose</option>
+      </select>
       <span class="local-badge"><span></span> 100 % local</span>
     </header>
 

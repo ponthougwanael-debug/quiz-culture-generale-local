@@ -12,6 +12,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions. La liste des thèmes (nom, icône, couleur) n’est écrite qu’ici : les cartes de l’accueil, le filtre et le formulaire de création s’en servent.
 - `app.js` : logique de l’application (affichage, déroulement des quiz, « Mes quiz »).
 - `styles.css` : mise en forme.
+- `theme.js` : choix du style (clair, sombre…), appliqué avant le premier affichage.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `favicon.svg` et `apple-touch-icon.png` : icône du site (onglet du navigateur et écran d’accueil des téléphones), reprenant le « Q » du logo.
@@ -67,7 +68,7 @@ Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://qui
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
-- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `theme.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
 - **Si l’adresse du site change** (nouveau sous-domaine ou nom de domaine), mettre à jour l’adresse complète dans les balises d’aperçu en tête de `index.html` (`canonical`, `og:url`, `og:image`) et dans ce README ; un test vérifie que ces adresses concordent : les messageries exigent une adresse complète pour afficher l’image.
 - Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 

@@ -13,6 +13,7 @@ const FILES = [
   "app.js",
   "data.js",
   "styles.css",
+  "theme.js",
   "favicon.svg",
   "manifest.webmanifest",
   "icon-192.png",

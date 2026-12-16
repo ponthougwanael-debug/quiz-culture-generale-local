@@ -11,6 +11,7 @@ const SITE = [
   "index.html",
   "app.js",
   "data.js",
+  "theme.js", // choix du style
   "styles.css",
   "favicon.svg",
   "apple-touch-icon.png",

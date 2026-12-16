@@ -67,6 +67,24 @@
   --line: #f0d8df;
   --subtle: #f8e4ea;
 }
+/* Contraste élevé, pour les personnes malvoyantes. */
+:root[data-theme="contraste"] {
+  color-scheme: dark;
+  --paper: #000;
+  --ink: #fff;
+  --accent: #ffe500;
+
+  --surface: var(--paper);
+  --subtle: var(--paper);
+  --hover-bg: var(--paper);
+  --ok-bg: var(--paper);
+  --no-bg: var(--paper);
+  --muted: var(--ink);
+  --line: var(--ink);
+  --ok: var(--ink);
+  --no: var(--ink);
+  --danger: var(--ink);
+}
 * {
   box-sizing: border-box;
 }
@@ -1145,5 +1163,60 @@ dialog::backdrop {
   }
   .nav-link {
     white-space: nowrap;
+  }
+}
+
+/* Contraste élevé : accents lisibles et états signalés autrement que par la
+   couleur. */
+:root[data-theme="contraste"]
+  :is(.hero h1 span, .brand-dot, .sparkle, .result-score, .footer-spark) {
+  color: var(--accent, var(--ink));
+}
+:root[data-theme="contraste"] .progress-fill {
+  background: var(--accent, var(--ink));
+}
+:root[data-theme="contraste"] .theme-card,
+:root[data-theme="contraste"] .theme-card small {
+  color: #000;
+}
+:root[data-theme="contraste"] :focus-visible {
+  outline: 4px solid var(--accent, var(--ink));
+}
+:root[data-theme="contraste"] .answer-option:hover {
+  text-decoration: underline;
+}
+:root[data-theme="contraste"] .answer-option.correct {
+  border: 4px solid var(--ink);
+}
+:root[data-theme="contraste"] .answer-option.correct::after {
+  content: " ✓";
+}
+:root[data-theme="contraste"] .answer-option.incorrect {
+  border: 4px dashed var(--ink);
+}
+:root[data-theme="contraste"] .answer-option.incorrect::after {
+  content: " ✗";
+}
+:root[data-theme="contraste"] .timer.urgent {
+  text-decoration: underline;
+}
+:root[data-theme="contraste"] .art-card {
+  border: 2px solid var(--ink);
+}
+:root[data-theme="contraste"] .answer-option:disabled {
+  color: var(--ink);
+}
+:root[data-theme="contraste"] ::placeholder {
+  color: #c4c4c4;
+}
+:root[data-theme="contraste"] .progress-track {
+  border: 1px solid var(--ink);
+  height: 9px;
+}
+/* Le nom le plus long ne doit pas élargir la barre sur petit écran. */
+@media (max-width: 360px) {
+  .theme-select {
+    max-width: 108px;
+    text-overflow: ellipsis;
   }
 }

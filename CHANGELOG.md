@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-16 à 23:23 — Style « Contraste élevé »
+
+- Nouveau style pour les personnes malvoyantes : fond noir, texte blanc, accents jaunes et bordures marquées.
+- Les bonnes et mauvaises réponses y sont aussi signalées par ✓ et ✗, sans dépendre de la couleur.
+- Nouveau test dans `tests/theme.spec.js`.
+
 ### 2026-12-16 à 23:15 — Correction des tests de mise en ligne
 
 - Correction : le nouveau fichier `theme.js` est déclaré parmi les fichiers du site à mettre en ligne (test et README). Vérifié en relançant tous les tests après enregistrement des fichiers.

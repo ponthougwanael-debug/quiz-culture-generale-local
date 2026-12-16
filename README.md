@@ -12,6 +12,7 @@ Ouvrez `index.html` dans un navigateur moderne. Aucune installation ni compilati
 - `data.js` : thèmes et quiz préconçus. C’est ici qu’on ajoute ou modifie des questions. La liste des thèmes (nom, icône, couleur) n’est écrite qu’ici : les cartes de l’accueil, le filtre et le formulaire de création s’en servent.
 - `app.js` : logique de l’application (affichage, déroulement des quiz, « Mes quiz »).
 - `styles.css` : mise en forme.
+- `theme.js` : choix du style (clair, sombre…), appliqué avant le premier affichage.
 - `_headers` : en-têtes de sécurité pour l’hébergement.
 - `wrangler.jsonc` et `.assetsignore` : configuration de la mise en ligne sur Cloudflare (voir « Mise en ligne »).
 - `favicon.svg` et `apple-touch-icon.png` : icône du site (onglet du navigateur et écran d’accueil des téléphones), reprenant le « Q » du logo.

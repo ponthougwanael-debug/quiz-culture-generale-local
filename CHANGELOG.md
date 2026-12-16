@@ -2,6 +2,14 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-16 à 20:58 — Choix du style du site
+
+- Un menu en haut de page permet à chacun de choisir son style : Automatique, Clair, Sombre, Océan ou Rose. Le choix est gardé sur l’appareil.
+- Par défaut (« Automatique »), le site suit le réglage clair ou sombre de l’appareil.
+- Les couleurs de `styles.css` passent par des variables, et les gris très proches sont regroupés : le style clair peut varier très légèrement.
+- Sur les petits téléphones, le lien « Découvrir » et la mention « 100 % local » sont masqués pour laisser la place au menu.
+- Nouveaux tests (`tests/theme.spec.js`).
+
 ### 2026-12-16 à 08:56 — Audit de sécurité et durcissement
 
 - Audit de sécurité du site, en local et en ligne. Les injections de code dans tous les champs, les liens de partage piégés ou malformés, la bombe de décompression, les fichiers d’import piégés, le stockage local trafiqué et la lecture des fichiers internes du dépôt sur le site en ligne ont tous échoué : aucune faille critique ni grave.

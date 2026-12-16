@@ -2,6 +2,10 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-16 à 23:15 — Correction des tests de mise en ligne
+
+- Correction : le nouveau fichier `theme.js` est déclaré parmi les fichiers du site à mettre en ligne (test et README). Vérifié en relançant tous les tests après enregistrement des fichiers.
+
 ### 2026-12-16 à 20:58 — Choix du style du site
 
 - Un menu en haut de page permet à chacun de choisir son style : Automatique, Clair, Sombre, Océan ou Rose. Le choix est gardé sur l’appareil.

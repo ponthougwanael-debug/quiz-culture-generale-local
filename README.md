@@ -68,7 +68,7 @@ Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://qui
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.
-- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
+- `.assetsignore` liste ce qui ne doit **pas** être mis en ligne : tests, documentation, configuration des outils. Seuls `index.html`, `app.js`, `data.js`, `theme.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, les icônes, l’image d’aperçu et `fonts/` sont publiés ; `_headers` est lu par Cloudflare pour appliquer les en-têtes de sécurité.
 - **Si l’adresse du site change** (nouveau sous-domaine ou nom de domaine), mettre à jour l’adresse complète dans les balises d’aperçu en tête de `index.html` (`canonical`, `og:url`, `og:image`) et dans ce README ; un test vérifie que ces adresses concordent : les messageries exigent une adresse complète pour afficher l’image.
 - Un nouveau fichier ajouté au dépôt doit être soit un fichier du site, soit listé dans `.assetsignore` : un test (`tests/hebergement.spec.js`) le vérifie.
 

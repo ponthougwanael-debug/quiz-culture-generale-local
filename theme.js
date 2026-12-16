@@ -1,7 +1,7 @@
 // Choix du style du site. Chargé dans <head> pour appliquer le thème avant
 // le premier affichage (pas de flash clair en mode sombre).
 const THEME_STORAGE = "quizorama-theme-v1";
-const THEMES = ["clair", "sombre", "ocean", "rose"];
+const THEMES = ["clair", "sombre", "ocean", "rose", "contraste"];
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 // Renvoie le thème à afficher (une valeur de THEMES).

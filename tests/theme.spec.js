@@ -30,3 +30,31 @@ test("une valeur enregistrée inconnue est ignorée", async ({ page }) => {
   expect(await theme(page)).toBe("clair");
   await expect(page.getByLabel("Style du site")).toHaveValue("auto");
 });
+
+test("contraste élevé : fond noir et réponses marquées par un symbole", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Style du site").selectOption("contraste");
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(0, 0, 0)",
+  );
+  await page.locator("#random-start").click();
+  await page.locator(".answer-option").first().click();
+  const marque = await page
+    .locator(".answer-option.correct")
+    .evaluate((el) => getComputedStyle(el, "::after").content);
+  expect(marque).toContain("✓");
+});
+
+test("contraste élevé : les réponses restent lisibles après le choix", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Style du site").selectOption("contraste");
+  await page.locator("#random-start").click();
+  await page.locator(".answer-option").first().click();
+  for (const reponse of await page.locator(".answer-option").all())
+    await expect(reponse).toHaveCSS("color", "rgb(255, 255, 255)");
+});

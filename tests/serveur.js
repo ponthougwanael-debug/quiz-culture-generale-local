@@ -41,7 +41,14 @@ function lireEnTetes() {
 
 http
   .createServer((req, res) => {
-    let chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    let chemin;
+    try {
+      chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    } catch {
+      // Adresse malformée (ex. « %E0%A4%A ») : on répond sans planter.
+      res.writeHead(400).end("Adresse invalide");
+      return;
+    }
     if (chemin.endsWith("/")) chemin += "index.html";
     const fichier = path.join(racine, chemin);
     if (

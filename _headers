@@ -1,6 +1,11 @@
-# En-têtes pour Cloudflare Pages (les commentaires doivent être des lignes séparées).
+# En-têtes de sécurité appliqués par Cloudflare à toutes les réponses du site
+# (les commentaires doivent être des lignes séparées).
+# Cross-Origin-Opener-Policy isole la page des fenêtres ouvertes par d'autres sites.
+# Pas de Cross-Origin-Resource-Policy : certaines messageries chargent l'image
+# d'aperçu directement depuis le navigateur.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

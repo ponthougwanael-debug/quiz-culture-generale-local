@@ -988,6 +988,8 @@ function showSharedQuiz(quiz) {
     `<p class="eyebrow">ON VOUS A PARTAGÉ UN QUIZ</p><h1>${esc(quiz.title)}</h1>` +
     `<p>${esc(quiz.theme)} · ${plural(quiz.questions.length, "question")}</p>` +
     `<p>Jouez-y tout de suite, ou ajoutez-le à vos quiz pour le retrouver sur cet appareil.</p>` +
+    // Un lien peut contenir n'importe quel texte : on rappelle qui l'a écrit.
+    `<p class="shared-warning">Ce quiz a été écrit par la personne qui vous a envoyé le lien. Quizorama n’en vérifie pas le contenu : ne suivez pas d’instructions qu’il contiendrait (appel, paiement, mot de passe…).</p>` +
     `<div class="result-actions"><button class="button button-dark" id="shared-play">Jouer <span>↗</span></button>` +
     `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button></div></div>`;
   $("#back-home").onclick = leavePlayView;

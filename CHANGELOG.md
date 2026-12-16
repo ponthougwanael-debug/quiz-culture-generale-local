@@ -2,6 +2,14 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-16 à 08:56 — Audit de sécurité et durcissement
+
+- Audit de sécurité du site, en local et en ligne. Les injections de code dans tous les champs, les liens de partage piégés ou malformés, la bombe de décompression, les fichiers d’import piégés, le stockage local trafiqué et la lecture des fichiers internes du dépôt sur le site en ligne ont tous échoué : aucune faille critique ni grave.
+- En-têtes de sécurité renforcés : la page est isolée des fenêtres ouvertes par d’autres sites (`Cross-Origin-Opener-Policy`), davantage de fonctions du navigateur sont désactivées (paiement, USB, Bluetooth, capteurs…), et les images `data:`, inutilisées, ne sont plus autorisées.
+- L’écran d’un quiz reçu par lien précise qu’il a été écrit par la personne qui l’a envoyé, sans vérification par Quizorama : un lien piégé ne peut plus faire passer un faux message pour un message du site.
+- Correction : le serveur de test (`npm run serveur`) plantait sur une adresse malformée (comme `/%E0%A4%A`) ; il répond désormais par une erreur 400. Le site en ligne n’était pas concerné.
+- Nouveau fichier de tests `tests/securite.spec.js`, qui rejoue les attaques de l’audit. Les tests des en-têtes, de l’avertissement et du serveur échouent sur l’ancienne version.
+
 ### 2026-12-16 à 08:37 — Nouvelle adresse du site
 
 - Le site a une nouvelle adresse, sans nom de personne : https://quiz-culture-generale-local.quizorama.workers.dev. L’ancienne adresse ne fonctionne plus.

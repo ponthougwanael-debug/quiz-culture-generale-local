@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:17 — Parcours complets testés sur téléphone
+
+- Sur téléphone, les tests ne vérifiaient que l’affichage. Nouveau fichier `tests/mobile.spec.js`, joué sur un téléphone simulé (Pixel 7), au toucher : une partie entière puis la révision de l’erreur commise, et la création d’un quiz suivie d’une partie, sans débordement horizontal de la page.
+- `playwright.config.js` lance ce fichier uniquement sur le téléphone simulé. Le site compte maintenant 118 tests.
+
 ### 2026-12-19 à 16:16 — Serveur de test limité aux fichiers du site
 
 - Le serveur de test local (`npm run serveur`) servait tous les fichiers du dépôt, y compris `.git`, les tests et la documentation. Il ne sert plus, comme Cloudflare, que les fichiers du site : ceux exclus par `.assetsignore` et `_headers` répondent « Introuvable ». Le site en ligne n’était pas concerné, et ce serveur n’écoute que sur l’ordinateur lui-même.

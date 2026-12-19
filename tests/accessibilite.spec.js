@@ -1,6 +1,7 @@
 // Accessibilité : vrais boutons, focus après chaque changement d'écran,
 // barre de progression annoncée, et fenêtre de création qui ne perd rien.
 const { test, expect } = require("@playwright/test");
+const { repondre } = require("./outils");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -61,57 +62,50 @@ test.describe("fermer la fenêtre de création", () => {
   const fenetre = (page) => page.locator("#create-dialog");
 
   test("sans modification, elle se ferme sans question", async ({ page }) => {
-    let questions = 0;
-    page.on("dialog", (d) => {
-      questions++;
-      d.accept();
-    });
     await page.locator("#create-open").click();
     await page.locator("#create-close").click();
     await expect(fenetre(page)).toBeHidden();
     await page.locator("#create-open").click();
     await page.keyboard.press("Escape");
     await expect(fenetre(page)).toBeHidden();
-    expect(questions).toBe(0);
+    await expect(page.locator("#ask-dialog")).toBeHidden();
   });
 
   test("avec des modifications, elle demande confirmation", async ({
     page,
   }) => {
-    const messages = [];
-    let reponse = false;
-    page.on("dialog", (d) => {
-      messages.push(d.message());
-      reponse ? d.accept() : d.dismiss();
-    });
     await page.locator("#create-open").click();
     await page.locator("#quiz-title").fill("Mon brouillon");
 
-    // Refuser : la fenêtre et la saisie restent.
+    // Refuser (bouton ×, touche Échap, clic sur le fond) : tout reste.
     await page.locator("#create-close").click();
+    expect(await repondre(page, false)).toContain("Fermer sans enregistrer");
     await expect(fenetre(page)).toBeVisible();
+    await page.locator("#quiz-title").focus();
     await page.keyboard.press("Escape");
+    await repondre(page, false);
     await expect(fenetre(page)).toBeVisible();
     await page.mouse.click(5, 5); // fond assombri
+    await repondre(page, false);
     await expect(fenetre(page)).toBeVisible();
     await expect(page.locator("#quiz-title")).toHaveValue("Mon brouillon");
-    expect(messages).toHaveLength(3);
-    expect(messages[0]).toContain("Fermer sans enregistrer");
+    // Échap dans la question elle-même revient aussi à refuser.
+    await page.locator("#create-close").click();
+    await expect(page.locator("#ask-dialog")).toBeVisible();
+    await expect(page.locator("#ask-cancel")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#ask-dialog")).toBeHidden();
+    await expect(fenetre(page)).toBeVisible();
 
     // Accepter : la fenêtre se ferme.
-    reponse = true;
     await page.locator("#create-close").click();
+    await repondre(page, true);
     await expect(fenetre(page)).toBeHidden();
   });
 
   test("modifier un quiz sans rien changer ne demande rien", async ({
     page,
   }) => {
-    let questions = 0;
-    page.on("dialog", (d) => {
-      questions++;
-      d.accept();
-    });
     await page.evaluate(() => {
       saveCommunity([
         {
@@ -128,7 +122,7 @@ test.describe("fermer la fenêtre de création", () => {
     await page.locator('[data-action="edit"]').click();
     await page.locator("#create-close").click();
     await expect(fenetre(page)).toBeHidden();
-    expect(questions).toBe(0);
+    await expect(page.locator("#ask-dialog")).toBeHidden();
   });
 });
 

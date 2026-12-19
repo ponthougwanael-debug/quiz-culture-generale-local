@@ -59,6 +59,42 @@ function showToast(text) {
   );
 }
 
+// Pose une question dans une fenêtre au style du site (au lieu de confirm()).
+// Renvoie une promesse : true si la personne confirme, false sinon (bouton
+// d'annulation, touche Échap ou clic sur le fond). Avec `link`, affiche un
+// lien à copier et un seul bouton (au lieu de prompt()).
+const askDialog = $("#ask-dialog");
+function ask(
+  message,
+  { confirm = "Confirmer", cancel = "Annuler", danger = false, link = "" } = {},
+) {
+  const confirmButton = $("#ask-confirm"),
+    cancelButton = $("#ask-cancel"),
+    linkField = $("#ask-link");
+  $("#ask-message").textContent = message;
+  confirmButton.textContent = confirm;
+  confirmButton.classList.toggle("button-danger", danger);
+  cancelButton.textContent = cancel;
+  cancelButton.hidden = !cancel;
+  linkField.hidden = !link;
+  linkField.value = link;
+  askDialog.returnValue = "";
+  askDialog.showModal();
+  // Par prudence, le focus va sur le choix sans conséquence.
+  if (link) linkField.select();
+  else cancelButton.focus();
+  return new Promise((resolve) =>
+    askDialog.addEventListener(
+      "close",
+      () => resolve(askDialog.returnValue === "oui"),
+      { once: true },
+    ),
+  );
+}
+askDialog.addEventListener("click", (e) => {
+  if (e.target === askDialog) askDialog.close(); // clic sur le fond
+});
+
 // ---------------------------------------------------------------------------
 // Stockage dans le navigateur
 // ---------------------------------------------------------------------------
@@ -360,8 +396,14 @@ function randomQuiz(level = "") {
 }
 $("#random-start").onclick = () => startQuiz(randomQuiz(randomLevel.value));
 $("#review-start").onclick = () => startQuiz(reviewQuiz());
-$("#review-clear").onclick = () => {
-  if (!confirm("Effacer toutes les questions à revoir ?")) return;
+$("#review-clear").onclick = async () => {
+  if (
+    !(await ask("Effacer toutes les questions à revoir ?", {
+      confirm: "Tout effacer",
+      danger: true,
+    }))
+  )
+    return;
   writeStorage(MISTAKES_STORAGE, []);
   renderReview();
   showToast("Les questions à revoir ont été effacées.");
@@ -530,7 +572,15 @@ const timeUp = () => chooseAnswer(null);
 // Raccourcis clavier pendant une question : 1 à 4 ou A à D pour répondre,
 // Entrée pour passer à la suite une fois la réponse donnée.
 document.addEventListener("keydown", (e) => {
-  if (!isPlaying() || e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
+  if (
+    !isPlaying() ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    dialog.open ||
+    askDialog.open
+  )
+    return;
   if (e.target.closest?.("input, select, textarea")) return;
   const answers = [...playView.querySelectorAll(".answer-option")];
   if (!answers.length) return;
@@ -861,11 +911,12 @@ function saveQuizFromForm() {
   $("#mes-quiz").scrollIntoView({ behavior: scrollBehavior() });
 }
 
-function deleteQuiz(quiz) {
+async function deleteQuiz(quiz) {
   if (
-    !confirm(
+    !(await ask(
       `Supprimer le quiz « ${quiz.title} » ? Cette action est définitive.`,
-    )
+      { confirm: "Supprimer", danger: true },
+    ))
   )
     return;
   if (!saveCommunity(getCommunity().filter((q) => q.id !== quiz.id)))
@@ -1119,7 +1170,11 @@ async function shareQuiz(quiz) {
     await navigator.clipboard.writeText(url);
     showToast("Lien copié : collez-le pour partager ce quiz.");
   } catch {
-    window.prompt("Copiez ce lien pour partager le quiz :", url);
+    await ask("Copiez ce lien pour partager le quiz :", {
+      confirm: "Fermer",
+      cancel: "",
+      link: url,
+    });
   }
 }
 
@@ -1174,7 +1229,7 @@ async function openSharedLink() {
   // La fenêtre de création resterait par-dessus le quiz reçu : on la ferme,
   // en demandant confirmation s'il y a des modifications.
   if (dialog.open) {
-    if (!confirmCloseEditor())
+    if (!(await confirmCloseEditor()))
       return showToast(
         "Quiz partagé non ouvert : enregistrez ou fermez d’abord votre quiz, puis rouvrez le lien.",
       );
@@ -1187,21 +1242,28 @@ window.addEventListener("hashchange", openSharedLink);
 $("#create-open").onclick = () => openEditor();
 // Fermer sans enregistrer demande confirmation si quelque chose a changé
 // (bouton ×, clic sur le fond assombri ou touche Échap).
-function confirmCloseEditor() {
+async function confirmCloseEditor() {
   return (
     formValues() === formSnapshot ||
-    confirm("Fermer sans enregistrer ? Vos modifications seront perdues.")
+    ask("Fermer sans enregistrer ? Vos modifications seront perdues.", {
+      confirm: "Fermer sans enregistrer",
+      cancel: "Continuer",
+      danger: true,
+    })
   );
 }
-function closeEditor() {
-  if (confirmCloseEditor()) dialog.close();
+async function closeEditor() {
+  if (await confirmCloseEditor()) dialog.close();
 }
 $("#create-close").onclick = closeEditor;
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) closeEditor();
 });
+// Touche Échap : on garde la fenêtre ouverte le temps de poser la question.
 dialog.addEventListener("cancel", (e) => {
-  if (!confirmCloseEditor()) e.preventDefault();
+  if (formValues() === formSnapshot) return;
+  e.preventDefault();
+  closeEditor();
 });
 addQuestionButton.addEventListener("click", () => {
   addQuestionBlock().querySelector(".q-text").focus();

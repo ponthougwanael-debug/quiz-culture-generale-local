@@ -2,6 +2,13 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:20 — Fenêtres de confirmation au style du site
+
+- Les questions « Fermer sans enregistrer ? », « Supprimer le quiz… ? » et « Effacer toutes les questions à revoir ? » ne passent plus par les fenêtres grises du navigateur, mais par une fenêtre aux couleurs du site, qui suit le style choisi (y compris Contraste élevé) et s’adapte au téléphone.
+- Les boutons disent ce qu’ils font (« Supprimer », « Tout effacer », « Fermer sans enregistrer » en rouge, « Continuer » ou « Annuler » à côté). Par prudence, le focus est placé sur le choix sans conséquence ; Échap ou un clic sur le fond reviennent à annuler.
+- Quand le lien de partage ne peut pas être copié automatiquement, il s’affiche dans cette même fenêtre, déjà sélectionné, au lieu de la fenêtre `prompt()` du navigateur.
+- Tests mis à jour (`tests/outils.js` gagne la fonction `repondre`) et nouveau test dans `tests/partage.spec.js` qui vérifie qu’aucune fenêtre native ne s’ouvre plus. Vérifié par captures d’écran en styles Clair, Sombre, Contraste élevé et sur mobile. Le site compte maintenant 119 tests.
+
 ### 2026-12-19 à 16:17 — Parcours complets testés sur téléphone
 
 - Sur téléphone, les tests ne vérifiaient que l’affichage. Nouveau fichier `tests/mobile.spec.js`, joué sur un téléphone simulé (Pixel 7), au toucher : une partie entière puis la révision de l’erreur commise, et la création d’un quiz suivie d’une partie, sans débordement horizontal de la page.

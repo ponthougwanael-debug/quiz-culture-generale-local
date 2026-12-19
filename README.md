@@ -67,7 +67,10 @@ Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans l
 
 ## Mise en ligne
 
-Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.quizorama.workers.dev
+Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.com
+
+- Le nom de domaine `quiz-culture-generale-local.com` est acheté chez Cloudflare et relié au Worker comme **Custom Domain** (onglet « Domains » du Worker), et non comme « Route » : seul un Custom Domain crée l’enregistrement DNS et le certificat HTTPS.
+- L’ancienne adresse https://quiz-culture-generale-local.quizorama.workers.dev reste active et sert le même site.
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.

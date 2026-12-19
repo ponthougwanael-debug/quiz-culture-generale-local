@@ -60,12 +60,16 @@ test("la configuration Cloudflare sert le dépôt avec ses exclusions", () => {
 
 test("l'adresse du site est la même partout", () => {
   const lire = (f) => fs.readFileSync(path.join(racine, f), "utf8");
-  const adresse = "https://quiz-culture-generale-local.quizorama.workers.dev/";
+  const adresse = "https://quiz-culture-generale-local.com/";
   // Balises d'aperçu de index.html (canonical, og:url, og:image)…
   const index = lire("index.html");
-  const adresses = [...index.matchAll(/https:\/\/[^"/]+\.workers\.dev\//g)];
+  const adresses = [
+    ...index.matchAll(/(?:href|content)="(https:\/\/[^"]+)"/g),
+  ].map((m) => m[1].replace(/apercu-partage\.png$/, ""));
   expect(adresses.length).toBe(3);
-  for (const [a] of adresses) expect(a).toBe(adresse);
+  for (const a of adresses) expect(a).toBe(adresse);
+  // Plus aucune balise d'aperçu ne pointe vers l'adresse *.workers.dev.
+  expect(index).not.toContain("workers.dev");
   // … et lien du README.
   expect(lire("README.md")).toContain(adresse.slice(0, -1));
   // L'ancienne adresse, qui contenait un nom de personne, a disparu.

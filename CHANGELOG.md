@@ -2,6 +2,13 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 18:35 — Nom de domaine quiz-culture-generale-local.com
+
+- Le site a désormais son propre nom de domaine : https://quiz-culture-generale-local.com. Les balises d’aperçu de la page (adresse de référence, adresse et image affichées lors d’un partage dans une messagerie) pointent vers cette adresse ; l’ancienne adresse en `.workers.dev` reste active.
+- Correction de la configuration Cloudflare (faite dans le tableau de bord, hors du dépôt) : le domaine était relié au site comme « Route », ce qui ne crée aucun enregistrement DNS, et l’adresse ne répondait pas. Il est maintenant relié comme « Custom Domain ».
+- Vérifié avant la modification : le domaine est bien enregistré (registre public des `.com`), il répond avec la page du site et l’image d’aperçu est accessible.
+- Le README explique la différence entre « Route » et « Custom Domain », et le test de concordance des adresses vérifie la nouvelle adresse et l’absence de l’adresse `.workers.dev` dans la page.
+
 ### 2026-12-19 à 16:25 — Tests de suppression fiabilisés
 
 - Correction des tests « Tout effacer » et « supprimer un quiz » : depuis les fenêtres de confirmation au style du site, l’effacement se fait juste après la fermeture de la fenêtre, et les tests vérifiaient le stockage un instant trop tôt (échec sur la machine de GitHub). Ils attendent désormais que l’effacement soit fait. Le site lui-même n’était pas en cause.

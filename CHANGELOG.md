@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:09 — Messages affichés plus longtemps
+
+- Les messages temporaires (quiz enregistré, lien copié, import…) disparaissaient après 2,6 secondes, trop vite pour les lire. Ils restent désormais 4 secondes au moins, davantage pour les longs messages, et 10 secondes au plus.
+- Tests mis à jour et ajoutés dans `tests/affichage.spec.js`.
+
 ### 2026-12-19 à 16:08 — Réglage « réduire les animations » respecté
 
 - Quand l’appareil demande de réduire les animations (réglage d’accessibilité du système), le site ne fait plus de défilement doux et les boutons, cartes et messages ne bougent ni ne glissent plus. Sans ce réglage, rien ne change.

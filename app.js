@@ -42,6 +42,10 @@ function focusHeading() {
   heading.focus({ preventScroll: true });
 }
 
+// Durée d'affichage d'un message : 4 secondes au moins, davantage pour les
+// longs messages (environ le temps de les lire), 10 secondes au plus.
+const toastDuration = (text) =>
+  Math.min(10_000, Math.max(4_000, text.length * 70));
 let toastTimer;
 function showToast(text) {
   const toast = $("#toast");
@@ -49,7 +53,10 @@ function showToast(text) {
   toast.classList.add("show");
   // Un nouveau message repart pour une durée complète.
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  toastTimer = setTimeout(
+    () => toast.classList.remove("show"),
+    toastDuration(text),
+  );
 }
 
 // ---------------------------------------------------------------------------

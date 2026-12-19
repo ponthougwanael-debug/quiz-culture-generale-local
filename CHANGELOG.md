@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:25 — Tests de suppression fiabilisés
+
+- Correction des tests « Tout effacer » et « supprimer un quiz » : depuis les fenêtres de confirmation au style du site, l’effacement se fait juste après la fermeture de la fenêtre, et les tests vérifiaient le stockage un instant trop tôt (échec sur la machine de GitHub). Ils attendent désormais que l’effacement soit fait. Le site lui-même n’était pas en cause.
+- Vérifié : 24 échecs sur 30 répétitions avant la correction, 60 réussites sur 60 après, puis toute la suite (119 tests).
+
 ### 2026-12-19 à 16:20 — Fenêtres de confirmation au style du site
 
 - Les questions « Fermer sans enregistrer ? », « Supprimer le quiz… ? » et « Effacer toutes les questions à revoir ? » ne passent plus par les fenêtres grises du navigateur, mais par une fenêtre aux couleurs du site, qui suit le style choisi (y compris Contraste élevé) et s’adapte au téléphone.

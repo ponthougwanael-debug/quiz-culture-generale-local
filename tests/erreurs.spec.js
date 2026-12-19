@@ -105,7 +105,8 @@ test("« Tout effacer » vide la liste après confirmation", async ({ page }) =>
   expect(await erreurs(page)).toHaveLength(2);
   await page.locator("#review-clear").click();
   await repondre(page, true);
-  expect(await erreurs(page)).toEqual([]);
+  // L'effacement suit la fermeture de la fenêtre : on attend qu'il soit fait.
+  await expect.poll(() => erreurs(page)).toEqual([]);
   await expect(page.locator("#review-panel")).toBeHidden();
 });
 

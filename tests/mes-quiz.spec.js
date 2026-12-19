@@ -224,9 +224,10 @@ test("supprimer un quiz demande confirmation", async ({ page }) => {
   expect(await repondre(page, true)).toContain(
     "Supprimer le quiz « À supprimer »",
   );
-  expect((await quizEnregistres(page)).map((q) => q.title)).toEqual([
-    "À garder",
-  ]);
+  // La suppression suit la fermeture de la fenêtre : on attend qu'elle soit faite.
+  await expect
+    .poll(async () => (await quizEnregistres(page)).map((q) => q.title))
+    .toEqual(["À garder"]);
 
   await page.locator('#community-grid [data-action="delete"]').click();
   await repondre(page, true);

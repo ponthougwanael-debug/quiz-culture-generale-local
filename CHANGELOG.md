@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:16 — Serveur de test limité aux fichiers du site
+
+- Le serveur de test local (`npm run serveur`) servait tous les fichiers du dépôt, y compris `.git`, les tests et la documentation. Il ne sert plus, comme Cloudflare, que les fichiers du site : ceux exclus par `.assetsignore` et `_headers` répondent « Introuvable ». Le site en ligne n’était pas concerné, et ce serveur n’écoute que sur l’ordinateur lui-même.
+- Nouveau test dans `tests/securite.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:15 — Contrôle homogène des quiz enregistrés
 
 - Les quiz personnels lus dans le stockage du navigateur ne gardent plus que les champs connus : un champ inconnu ajouté à la main est retiré, et une explication abîmée (pas un texte) est remplacée par l’explication par défaut au lieu de s’afficher « [object Object] ».

@@ -1042,6 +1042,9 @@ dialog::backdrop {
     flex: 1;
     min-width: 0;
   }
+  .review-panel .button {
+    flex: 1;
+  }
   .quiz-grid {
     grid-template-columns: 1fr;
   }

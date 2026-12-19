@@ -2,6 +2,16 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 15:41 — Mode « Revoir mes erreurs »
+
+- Chaque question ratée, ou restée sans réponse quand le chrono est activé, est gardée sur l’appareil avec son thème. Elle disparaît de la liste dès qu’on y répond juste, dans n’importe quel quiz (préconçu, personnel, reçu par lien ou au hasard).
+- Nouveau bloc « Revoir mes erreurs » sur l’accueil, sous « Questions au hasard » : il indique le nombre de questions à revoir et lance une révision de 10 questions au plus, dans un ordre différent à chaque fois. Il n’apparaît que s’il y a des erreurs.
+- En fin de partie, un bouton « Revoir mes erreurs » est proposé dès qu’une question a été ratée. Après une révision, le résultat indique combien de questions restent à revoir ; les révisions n’ont pas de meilleur score.
+- Bouton « Tout effacer » (avec confirmation) pour vider la liste. Elle est limitée aux 100 erreurs les plus récentes.
+- Les données enregistrées sont contrôlées à la lecture : une liste abîmée ou trafiquée est ignorée, et le texte reste échappé avant affichage.
+- Sur téléphone, le bouton « Revoir » occupe la largeur disponible, comme les contrôles du bloc au-dessus. Vérifié par capture d’écran sur ordinateur et sur mobile.
+- Nouveaux tests (`tests/erreurs.spec.js`) : enregistrement des erreurs, révision, retrait après une bonne réponse, chrono, effacement et données piégées. Le site compte maintenant 98 tests.
+
 ### 2026-12-19 à 15:14 — Relecture et ajustement des questions
 
 - Correction d’une tournure maladroite dans l’explication du Christ Rédempteur (« depuis… depuis »).

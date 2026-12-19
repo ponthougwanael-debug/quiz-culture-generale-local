@@ -143,6 +143,27 @@
             secondes par question, pour tous les quiz</label
           >
         </div>
+        <div class="random-panel review-panel" id="review-panel" hidden>
+          <div class="random-text">
+            <span class="random-icon" aria-hidden="true">📝</span>
+            <div>
+              <h3>Revoir mes erreurs</h3>
+              <p>
+                Les questions ratées reviennent jusqu’à ce que vous trouviez la
+                bonne réponse.
+              </p>
+              <p class="random-best" id="review-count"></p>
+            </div>
+          </div>
+          <div class="random-controls">
+            <button class="text-button danger" type="button" id="review-clear">
+              Tout effacer
+            </button>
+            <button class="button button-dark" type="button" id="review-start">
+              Revoir <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <section id="mes-quiz" class="section community-section">

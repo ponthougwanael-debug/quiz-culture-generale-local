@@ -230,12 +230,39 @@ a {
   align-items: center;
   justify-content: center;
   gap: 25px;
+  /* Mouvement : retour rapide qui décélère (voir aussi la flèche). */
   transition:
-    transform 0.18s,
-    background 0.18s;
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s,
+    opacity 0.25s;
 }
 .button:hover {
   transform: translateY(-2px);
+}
+/* Appui : le bouton se tasse légèrement, en 100 ms. */
+.button:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+/* La flèche (↗, →) glisse vers l'avant au survol. */
+.button > span {
+  display: inline-block;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.button:hover > span {
+  transform: translateX(3px);
+}
+/* « Réduire les animations » : plus aucun déplacement, couleurs seules. */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button > span {
+    transition-property: background-color, opacity;
+  }
+  .button:hover,
+  .button:active,
+  .button:hover > span {
+    transform: none;
+  }
 }
 .button-dark {
   background: var(--ink);

@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:15 — Contrôle homogène des quiz enregistrés
+
+- Les quiz personnels lus dans le stockage du navigateur ne gardent plus que les champs connus : un champ inconnu ajouté à la main est retiré, et une explication abîmée (pas un texte) est remplacée par l’explication par défaut au lieu de s’afficher « [object Object] ».
+- Les icônes des thèmes et les messages des listes vides passent eux aussi par `esc()`, comme tout le reste : rien de dangereux aujourd’hui, mais cela évite une erreur future.
+- Nouveau test dans `tests/fonctions.spec.js`, qui échouait sur l’ancienne version. Tous les tests passent (115).
+
 ### 2026-12-19 à 16:13 — Erreurs à revoir après modification d’un quiz
 
 - Correction : quand on modifie un de ses quiz, les questions retirées ou réécrites ne restent plus dans « Revoir mes erreurs ». Les autres erreurs sont gardées, y compris celles d’un quiz supprimé, qu’on peut toujours vouloir revoir.

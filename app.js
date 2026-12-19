@@ -100,9 +100,22 @@ function isValidQuiz(quiz) {
     )
   );
 }
+// Ne garde que les champs connus, au bon format : une explication abîmée
+// est remplacée par l'explication par défaut, les champs inconnus retirés.
+const normalizeQuiz = ({ id, title, theme, questions }) => ({
+  id,
+  title,
+  theme,
+  questions: questions.map(({ q, options, answer, fact }) => ({
+    q,
+    options,
+    answer,
+    fact: isText(fact) ? fact : defaultFact(answer),
+  })),
+});
 function getCommunity() {
   const list = readStorage(STORAGE, []);
-  return Array.isArray(list) ? list.filter(isValidQuiz) : [];
+  return Array.isArray(list) ? list.filter(isValidQuiz).map(normalizeQuiz) : [];
 }
 const saveCommunity = (list) => writeStorage(STORAGE, list);
 
@@ -236,7 +249,7 @@ function themeBestScore(theme) {
 }
 const themeCard = (t) =>
   `<button type="button" class="theme-card" data-theme="${esc(t.name)}">` +
-  `<span class="theme-icon" aria-hidden="true">${t.icon}</span><strong>${esc(t.name)}</strong>` +
+  `<span class="theme-icon" aria-hidden="true">${esc(t.icon)}</span><strong>${esc(t.name)}</strong>` +
   `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
   `<span class="theme-arrow" aria-hidden="true">↗</span></button>`;
 
@@ -276,7 +289,7 @@ const communityCard = (q) =>
   `</div></article>`;
 
 const emptyState = (title, text) =>
-  `<div class="empty-state"><strong>${title}</strong>${text}</div>`;
+  `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`;
 
 function renderCommunity() {
   const all = getCommunity(),

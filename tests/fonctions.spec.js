@@ -261,3 +261,46 @@ test("getBestScore ignore les scores abîmés ou impossibles", async ({
   });
   expect(remplace).toBe("Meilleur score : 2 / 10");
 });
+
+test("getCommunity ne garde que les champs connus, au bon format", async ({
+  page,
+}) => {
+  const quiz = await dans(page, () => {
+    localStorage.setItem(
+      STORAGE,
+      JSON.stringify([
+        {
+          id: "local-1",
+          title: "Trafiqué",
+          theme: "Sport",
+          inconnu: "<script>",
+          questions: [
+            {
+              q: "Q ?",
+              options: ["A", "B", "C"],
+              answer: "A",
+              fact: { pas: "un texte" },
+              piege: true,
+            },
+            { q: "R ?", options: ["A", "B", "C"], answer: "B", fact: "Vrai." },
+          ],
+        },
+      ]),
+    );
+    return getCommunity()[0];
+  });
+  expect(quiz).toEqual({
+    id: "local-1",
+    title: "Trafiqué",
+    theme: "Sport",
+    questions: [
+      {
+        q: "Q ?",
+        options: ["A", "B", "C"],
+        answer: "A",
+        fact: "La bonne réponse est : A",
+      },
+      { q: "R ?", options: ["A", "B", "C"], answer: "B", fact: "Vrai." },
+    ],
+  });
+});

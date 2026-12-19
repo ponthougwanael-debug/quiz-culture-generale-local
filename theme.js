@@ -30,6 +30,12 @@ function applyTheme() {
     choice,
     systemDark.matches,
   );
+  // Barre du navigateur sur mobile : même couleur que le fond du style.
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const fond = getComputedStyle(document.documentElement)
+    .getPropertyValue("--paper")
+    .trim();
+  if (meta && fond) meta.content = fond;
 }
 
 applyTheme();
@@ -37,6 +43,13 @@ systemDark.addEventListener("change", applyTheme);
 
 document.addEventListener("DOMContentLoaded", () => {
   const select = document.querySelector("#theme-select");
+  // Style changé dans un autre onglet du site.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== THEME_STORAGE && e.key !== null) return;
+    choice = readTheme();
+    select.value = THEMES.includes(choice) ? choice : "auto";
+    applyTheme();
+  });
   select.value = THEMES.includes(choice) ? choice : "auto";
   select.addEventListener("change", () => {
     choice = select.value;

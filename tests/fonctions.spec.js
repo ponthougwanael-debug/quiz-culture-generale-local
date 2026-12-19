@@ -226,3 +226,81 @@ test("randomQuiz tire des questions sans doublon, au bon niveau", async ({
     origineIntacte: true,
   });
 });
+
+test("getBestScore ignore les scores abîmés ou impossibles", async ({
+  page,
+}) => {
+  const resultats = await dans(page, () => {
+    localStorage.setItem(
+      SCORES_STORAGE,
+      JSON.stringify({
+        juste: { score: 7, total: 10 },
+        zero: { score: 0, total: 10 },
+        totalNul: { score: 3, total: 0 },
+        negatif: { score: -1, total: 10 },
+        tropGrand: { score: 12, total: 10 },
+        texte: { score: "7", total: 10 },
+      }),
+    );
+    return ["juste", "zero", "totalNul", "negatif", "tropGrand", "texte"].map(
+      (id) => bestScoreText(id),
+    );
+  });
+  expect(resultats).toEqual([
+    "Meilleur score : 7 / 10",
+    "Meilleur score : 0 / 10",
+    "",
+    "",
+    "",
+    "",
+  ]);
+  // Un score abîmé est remplacé par le prochain score obtenu.
+  const remplace = await dans(page, () => {
+    saveBestScore("totalNul", 2, 10);
+    return bestScoreText("totalNul");
+  });
+  expect(remplace).toBe("Meilleur score : 2 / 10");
+});
+
+test("getCommunity ne garde que les champs connus, au bon format", async ({
+  page,
+}) => {
+  const quiz = await dans(page, () => {
+    localStorage.setItem(
+      STORAGE,
+      JSON.stringify([
+        {
+          id: "local-1",
+          title: "Trafiqué",
+          theme: "Sport",
+          inconnu: "<script>",
+          questions: [
+            {
+              q: "Q ?",
+              options: ["A", "B", "C"],
+              answer: "A",
+              fact: { pas: "un texte" },
+              piege: true,
+            },
+            { q: "R ?", options: ["A", "B", "C"], answer: "B", fact: "Vrai." },
+          ],
+        },
+      ]),
+    );
+    return getCommunity()[0];
+  });
+  expect(quiz).toEqual({
+    id: "local-1",
+    title: "Trafiqué",
+    theme: "Sport",
+    questions: [
+      {
+        q: "Q ?",
+        options: ["A", "B", "C"],
+        answer: "A",
+        fact: "La bonne réponse est : A",
+      },
+      { q: "R ?", options: ["A", "B", "C"], answer: "B", fact: "Vrai." },
+    ],
+  });
+});

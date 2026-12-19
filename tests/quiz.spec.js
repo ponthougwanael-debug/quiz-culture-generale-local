@@ -199,3 +199,42 @@ test("les liens Wikipédia portent sur le sujet de chaque question", async ({
   expect(href).toBe("https://fr.wikipedia.org/w/index.php?search=Football");
   await expect(liens.first()).toHaveAttribute("rel", "noopener noreferrer");
 });
+
+test("on peut jouer au clavier : 1 à 4 ou A à D, puis Entrée", async ({
+  page,
+}) => {
+  await ouvrirTheme(page, "Histoire");
+  await expect(page.locator(".keyboard-hint")).toContainText(
+    "touches 1 à 4 ou A à D",
+  );
+  // Bonne réponse avec un chiffre.
+  const juste = await indexBonneReponse(page);
+  await page.keyboard.press(String(juste + 1));
+  await expect(page.locator("#feedback")).toHaveClass(/ok/);
+  // Une autre touche ne change plus la réponse donnée.
+  await page.keyboard.press(String(((juste + 1) % 4) + 1));
+  await expect(page.locator(".answer-option.incorrect")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".progress-label")).toContainText("2 / 10");
+  // Mauvaise réponse avec une lettre (minuscule acceptée).
+  const fausse = ((await indexBonneReponse(page)) + 1) % 4;
+  await page.keyboard.press(String.fromCharCode(97 + fausse));
+  await expect(page.locator("#feedback")).toHaveClass(/no/);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".progress-label")).toContainText("3 / 10");
+  expect(await page.evaluate(() => score)).toBe(1);
+  // Une touche hors des choix (E, 5) ou avec Ctrl ne fait rien.
+  for (const touche of ["e", "5", "Control+a"])
+    await page.keyboard.press(touche);
+  await expect(page.locator("#feedback")).toHaveText("");
+});
+
+test("les raccourcis ne gênent pas la saisie dans la fenêtre de création", async ({
+  page,
+}) => {
+  await ouvrirTheme(page, "Histoire");
+  await page.locator(".topbar .brand").click();
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").pressSequentially("Abc 12");
+  await expect(page.locator("#quiz-title")).toHaveValue("Abc 12");
+});

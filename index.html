@@ -279,6 +279,21 @@
         </button>
       </form>
     </dialog>
+    <!-- Questions de confirmation, au style du site (remplace confirm()). -->
+    <dialog id="ask-dialog" class="ask-dialog" aria-labelledby="ask-message">
+      <form method="dialog" class="ask-form">
+        <p id="ask-message"></p>
+        <input id="ask-link" readonly hidden aria-label="Lien du quiz" />
+        <div class="ask-actions">
+          <button class="button button-outline" value="non" id="ask-cancel">
+            Annuler
+          </button>
+          <button class="button button-dark" value="oui" id="ask-confirm">
+            Confirmer
+          </button>
+        </div>
+      </form>
+    </dialog>
     <div class="toast" id="toast" role="status"></div>
     <script src="data.js"></script>
     <script src="app.js"></script>

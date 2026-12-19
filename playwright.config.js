@@ -16,12 +16,17 @@ module.exports = defineConfig({
     serviceWorkers: "block",
   },
   projects: [
-    { name: "ordinateur", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "ordinateur",
+      use: { ...devices["Desktop Chrome"] },
+      // Les parcours au toucher n'ont de sens que sur téléphone.
+      testIgnore: /mobile\.spec\.js/,
+    },
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      // Sur mobile, on vérifie seulement l'affichage et la sécurité.
-      testMatch: /affichage\.spec\.js/,
+      // Sur mobile : affichage, sécurité et parcours complets au toucher.
+      testMatch: /(affichage|mobile)\.spec\.js/,
     },
   ],
   webServer: {

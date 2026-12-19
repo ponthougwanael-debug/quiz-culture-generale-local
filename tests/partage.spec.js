@@ -1,6 +1,11 @@
 // Partage d'un quiz par lien : le quiz voyage dans l'adresse (#quiz=…).
 const { test, expect } = require("@playwright/test");
-const { jouer, remplirQuestion, quizEnregistres } = require("./outils");
+const {
+  jouer,
+  remplirQuestion,
+  repondre,
+  quizEnregistres,
+} = require("./outils");
 
 // Sans feuille de partage du système, le lien est copié : on le capture.
 test.beforeEach(async ({ page }) => {
@@ -123,6 +128,31 @@ test("un lien collé alors que le site est ouvert affiche le quiz", async ({
   await expect(page.locator("#theme-grid")).toBeVisible();
 });
 
+test("un lien collé pendant la création d'un quiz ferme d'abord la fenêtre", async ({
+  page,
+}) => {
+  const lien = await lienPartage(page, "Reçu");
+  // Fenêtre ouverte sans modification : elle se ferme sans question.
+  await page.locator("#create-open").click();
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await expect(page.locator("#play-view h1")).toHaveText("Reçu");
+  await expect(page.locator("#create-dialog")).toBeHidden();
+  await page.locator("#back-home").click();
+  // Avec des modifications : on demande, et refuser garde le travail en cours.
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").fill("En cours");
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await repondre(page, false);
+  await expect(page.locator("#toast")).toContainText("Quiz partagé non ouvert");
+  await expect(page.locator("#create-dialog")).toBeVisible();
+  await expect(page.locator("#quiz-title")).toHaveValue("En cours");
+  // Accepter ferme la fenêtre et affiche le quiz reçu.
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await repondre(page, true);
+  await expect(page.locator("#create-dialog")).toBeHidden();
+  await expect(page.locator("#play-view h1")).toHaveText("Reçu");
+});
+
 test("la feuille de partage du téléphone est utilisée quand elle existe", async ({
   page,
 }) => {
@@ -185,4 +215,34 @@ test("un lien abîmé ou un quiz invalide est refusé proprement", async ({
   );
   await expect(page.locator("#play-view img")).toHaveCount(0);
   expect(erreurs).toEqual([]);
+});
+
+test("sans presse-papiers, le lien s'affiche dans une fenêtre du site", async ({
+  page,
+}) => {
+  // Aucune fenêtre native du navigateur ne doit s'ouvrir.
+  const natives = [];
+  page.on("dialog", (d) => {
+    natives.push(d.message());
+    d.dismiss();
+  });
+  await creerQuiz(page, "Sans presse-papiers");
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new Error("refusé");
+    };
+  });
+  await page.locator('#community-grid [data-action="share"]').click();
+  const champ = page.locator("#ask-link");
+  await expect(champ).toBeVisible();
+  await expect(champ).toBeFocused();
+  await expect(page.locator("#ask-cancel")).toBeHidden();
+  expect(await champ.inputValue()).toContain("#quiz=1.");
+  // Le texte est déjà sélectionné, prêt à copier.
+  expect(await champ.evaluate((c) => c.selectionEnd - c.selectionStart)).toBe(
+    (await champ.inputValue()).length,
+  );
+  await page.locator("#ask-confirm").click();
+  await expect(page.locator("#ask-dialog")).toBeHidden();
+  expect(natives).toEqual([]);
 });

@@ -19,6 +19,24 @@ test("le lien « Mes quiz » fonctionne pendant une partie", async ({ page }) =>
   await expect(page.locator("#community-grid")).toBeInViewport();
 });
 
+test("un lien du menu pendant une partie ne laisse pas d'étape vide", async ({
+  page,
+}) => {
+  const avant = await page.evaluate(() => history.length);
+  await ouvrirTheme(page, "Sciences");
+  await page.locator('a.nav-link[href="#mes-quiz"]').click();
+  await expect(page.locator("#community-grid")).toBeInViewport();
+  expect(new URL(page.url()).hash).toBe("#mes-quiz");
+  // L'étape « partie » est remplacée par le lien : une seule étape en plus.
+  expect(await page.evaluate(() => history.length)).toBe(avant + 1);
+  expect(await page.evaluate(() => history.state?.view)).toBeUndefined();
+  // « Précédent » revient directement à l'accueil, sans clic perdu.
+  await page.goBack();
+  expect(new URL(page.url()).hash).toBe("");
+  expect(await page.evaluate(() => history.length)).toBe(avant + 1);
+  await expect(page.locator("#theme-grid")).toBeVisible();
+});
+
 test("le bouton « Précédent » du navigateur ramène à l'accueil", async ({
   page,
 }) => {

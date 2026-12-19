@@ -80,11 +80,33 @@ test("un nouveau message repart pour une durée complète", async ({ page }) => 
   await page.clock.runFor(2000);
   await page.evaluate(() => showToast("Second"));
   // L'ancienne minuterie ne doit pas masquer le second message trop tôt.
-  await page.clock.runFor(1000);
+  await page.clock.runFor(3000);
   await expect(page.locator("#toast")).toHaveClass(/show/);
   await expect(page.locator("#toast")).toHaveText("Second");
-  await page.clock.runFor(2000);
+  await page.clock.runFor(1500);
   await expect(page.locator("#toast")).not.toHaveClass(/show/);
+});
+
+test("un message reste affiché le temps d'être lu", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const toast = page.locator("#toast");
+  // Un message court reste 4 secondes.
+  await page.evaluate(() => showToast("Court."));
+  await page.clock.runFor(3500);
+  await expect(toast).toHaveClass(/show/);
+  await page.clock.runFor(1000);
+  await expect(toast).not.toHaveClass(/show/);
+  // Un long message reste plus longtemps, sans dépasser 10 secondes.
+  await page.evaluate(() =>
+    showToast(
+      "Quiz partagé non ouvert : enregistrez ou fermez d’abord votre quiz, puis rouvrez le lien.",
+    ),
+  );
+  await page.clock.runFor(6000);
+  await expect(toast).toHaveClass(/show/);
+  await page.clock.runFor(4100);
+  await expect(toast).not.toHaveClass(/show/);
 });
 
 test("l'icône du site est déclarée et servie", async ({ page, request }) => {

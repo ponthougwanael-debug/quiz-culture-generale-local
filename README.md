@@ -51,6 +51,8 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Mode chrono facultatif : 20 secondes par question ; une question sans réponse à temps compte comme une erreur.
 - « Revoir mes erreurs » : les questions ratées (ou sans réponse à temps) sont gardées sur l’appareil et reviennent, par 10 au plus, jusqu’à ce qu’on trouve la bonne réponse, dans n’importe quel quiz.
 - Ordre des réponses mélangé à chaque partie.
+- Jouable au clavier : touches 1 à 4 ou A à D pour répondre, Entrée pour continuer.
+- Respecte le réglage « réduire les animations » de l’appareil ; plusieurs onglets ouverts restent à jour l’un de l’autre.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Section « Mes quiz » : création de quiz personnels, qui restent dans le stockage du navigateur et ne sont pas publiés sur Internet.

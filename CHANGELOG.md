@@ -2,6 +2,87 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:25 — Tests de suppression fiabilisés
+
+- Correction des tests « Tout effacer » et « supprimer un quiz » : depuis les fenêtres de confirmation au style du site, l’effacement se fait juste après la fermeture de la fenêtre, et les tests vérifiaient le stockage un instant trop tôt (échec sur la machine de GitHub). Ils attendent désormais que l’effacement soit fait. Le site lui-même n’était pas en cause.
+- Vérifié : 24 échecs sur 30 répétitions avant la correction, 60 réussites sur 60 après, puis toute la suite (119 tests).
+
+### 2026-12-19 à 16:20 — Fenêtres de confirmation au style du site
+
+- Les questions « Fermer sans enregistrer ? », « Supprimer le quiz… ? » et « Effacer toutes les questions à revoir ? » ne passent plus par les fenêtres grises du navigateur, mais par une fenêtre aux couleurs du site, qui suit le style choisi (y compris Contraste élevé) et s’adapte au téléphone.
+- Les boutons disent ce qu’ils font (« Supprimer », « Tout effacer », « Fermer sans enregistrer » en rouge, « Continuer » ou « Annuler » à côté). Par prudence, le focus est placé sur le choix sans conséquence ; Échap ou un clic sur le fond reviennent à annuler.
+- Quand le lien de partage ne peut pas être copié automatiquement, il s’affiche dans cette même fenêtre, déjà sélectionné, au lieu de la fenêtre `prompt()` du navigateur.
+- Tests mis à jour (`tests/outils.js` gagne la fonction `repondre`) et nouveau test dans `tests/partage.spec.js` qui vérifie qu’aucune fenêtre native ne s’ouvre plus. Vérifié par captures d’écran en styles Clair, Sombre, Contraste élevé et sur mobile. Le site compte maintenant 119 tests.
+- README : ajout des raccourcis clavier, du réglage « réduire les animations » et de la synchronisation entre onglets dans la liste des fonctionnalités.
+
+### 2026-12-19 à 16:17 — Parcours complets testés sur téléphone
+
+- Sur téléphone, les tests ne vérifiaient que l’affichage. Nouveau fichier `tests/mobile.spec.js`, joué sur un téléphone simulé (Pixel 7), au toucher : une partie entière puis la révision de l’erreur commise, et la création d’un quiz suivie d’une partie, sans débordement horizontal de la page.
+- `playwright.config.js` lance ce fichier uniquement sur le téléphone simulé. Le site compte maintenant 118 tests.
+
+### 2026-12-19 à 16:16 — Serveur de test limité aux fichiers du site
+
+- Le serveur de test local (`npm run serveur`) servait tous les fichiers du dépôt, y compris `.git`, les tests et la documentation. Il ne sert plus, comme Cloudflare, que les fichiers du site : ceux exclus par `.assetsignore` et `_headers` répondent « Introuvable ». Le site en ligne n’était pas concerné, et ce serveur n’écoute que sur l’ordinateur lui-même.
+- Nouveau test dans `tests/securite.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:15 — Contrôle homogène des quiz enregistrés
+
+- Les quiz personnels lus dans le stockage du navigateur ne gardent plus que les champs connus : un champ inconnu ajouté à la main est retiré, et une explication abîmée (pas un texte) est remplacée par l’explication par défaut au lieu de s’afficher « [object Object] ».
+- Les icônes des thèmes et les messages des listes vides passent eux aussi par `esc()`, comme tout le reste : rien de dangereux aujourd’hui, mais cela évite une erreur future.
+- Nouveau test dans `tests/fonctions.spec.js`, qui échouait sur l’ancienne version. Tous les tests passent (115).
+
+### 2026-12-19 à 16:13 — Erreurs à revoir après modification d’un quiz
+
+- Correction : quand on modifie un de ses quiz, les questions retirées ou réécrites ne restent plus dans « Revoir mes erreurs ». Les autres erreurs sont gardées, y compris celles d’un quiz supprimé, qu’on peut toujours vouloir revoir.
+- Nouveau test dans `tests/erreurs.spec.js`, qui échouait sur l’ancienne version (vérifié aussi sur 8 répétitions).
+
+### 2026-12-19 à 16:11 — Onglets synchronisés
+
+- Avec le site ouvert dans plusieurs onglets, un changement fait dans l’un (quiz créé, modifié ou importé, meilleur score, erreurs à revoir, mode chrono, style du site) apparaît aussitôt dans les autres, sans recharger. Une partie en cours n’est pas interrompue.
+- Nouveau test dans `tests/mes-quiz.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:10 — Raccourcis clavier pendant une partie
+
+- On peut répondre au clavier avec les touches 1 à 4 ou A à D (majuscule ou minuscule), puis passer à la question suivante avec Entrée. Les autres touches, et celles combinées à Ctrl, Cmd ou Alt, ne font rien ; la saisie dans la fenêtre de création n’est pas gênée.
+- Un rappel discret des raccourcis s’affiche sous les réponses sur ordinateur (masqué sur les écrans tactiles), et chaque réponse annonce son raccourci aux lecteurs d’écran.
+- Nouveaux tests dans `tests/quiz.spec.js`.
+
+### 2026-12-19 à 16:09 — Messages affichés plus longtemps
+
+- Les messages temporaires (quiz enregistré, lien copié, import…) disparaissaient après 2,6 secondes, trop vite pour les lire. Ils restent désormais 4 secondes au moins, davantage pour les longs messages, et 10 secondes au plus.
+- Tests mis à jour et ajoutés dans `tests/affichage.spec.js`.
+
+### 2026-12-19 à 16:08 — Réglage « réduire les animations » respecté
+
+- Quand l’appareil demande de réduire les animations (réglage d’accessibilité du système), le site ne fait plus de défilement doux et les boutons, cartes et messages ne bougent ni ne glissent plus. Sans ce réglage, rien ne change.
+- Nouveau test dans `tests/accessibilite.spec.js`.
+
+### 2026-12-19 à 16:08 — Barre du navigateur aux couleurs du style
+
+- Sur téléphone, la barre du navigateur prenait toujours la couleur claire, même avec les styles Sombre, Océan, Rose ou Contraste élevé. Elle prend désormais la couleur de fond du style affiché, y compris en « Automatique » quand l’appareil passe en mode sombre.
+- Nouveau test dans `tests/theme.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:08 — Meilleurs scores abîmés ignorés
+
+- Correction : un meilleur score modifié à la main ou abîmé dans le stockage du navigateur pouvait s’afficher tel quel (par exemple « 3 / 0 »). Un score impossible (total nul, score négatif ou supérieur au total) est désormais ignoré, puis remplacé par le prochain score obtenu.
+- Nouveau test dans `tests/fonctions.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:07 — Lien partagé ouvert pendant la création d’un quiz
+
+- Correction : un lien de quiz partagé ouvert pendant que la fenêtre « Créer un quiz » était ouverte affichait le quiz reçu derrière cette fenêtre. Elle est désormais fermée d’abord ; s’il y a des modifications, une confirmation est demandée, et refuser garde le travail en cours (un message indique de rouvrir le lien ensuite).
+- Nouveau test dans `tests/partage.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:07 — Bouton « Précédent » après un lien du menu
+
+- Correction : après un clic sur « Découvrir », « Mes quiz » ou le logo pendant une partie, le bouton « Précédent » du navigateur semblait ne rien faire au premier appui (il revenait sur une étape « partie » invisible). Le lien remplace désormais cette étape, et « Précédent » ramène directement en haut de l’accueil.
+- Nouveau test dans `tests/navigation.spec.js`, qui échouait sur l’ancienne version.
+
+### 2026-12-19 à 16:06 — Site hors connexion plus rapide sur réseau lent
+
+- Correction : sur un réseau très lent mais pas coupé (métro, wifi saturé), le site pouvait attendre très longtemps avant de s’afficher. Il attend désormais 3 secondes au plus, puis affiche la copie gardée sur l’appareil ; la réponse du réseau, si elle arrive ensuite, met cette copie à jour.
+- L’icône Apple et l’icône « maskable » sont aussi gardées pour le mode hors connexion. Le nom du cache passe à `quizorama-v2`, ce qui efface l’ancienne copie.
+- Nouveau fichier `tests/service-worker.spec.js` : le service worker est testé avec un réseau, un cache et une horloge simulés (en ligne, hors ligne, réseau lent avec ou sans copie, erreur du serveur). Vérifié qu’il échoue sur l’ancienne version.
+
 ### 2026-12-19 à 15:41 — Mode « Revoir mes erreurs »
 
 - Chaque question ratée, ou restée sans réponse quand le chrono est activé, est gardée sur l’appareil avec son thème. Elle disparaît de la liste dès qu’on y répond juste, dans n’importe quel quiz (préconçu, personnel, reçu par lien ou au hasard).

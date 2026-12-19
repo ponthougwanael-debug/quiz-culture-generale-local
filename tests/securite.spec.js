@@ -92,3 +92,22 @@ test("le serveur de test résiste à une adresse malformée", async ({
   // Il répond toujours ensuite.
   expect((await request.get("/")).status()).toBe(200);
 });
+
+test("le serveur de test ne sert que les fichiers du site", async ({
+  request,
+}) => {
+  for (const prive of [
+    "/.git/config",
+    "/.git/HEAD",
+    "/CLAUDE.md",
+    "/package.json",
+    "/tests/serveur.js",
+    "/node_modules/.package-lock.json",
+    "/_headers",
+    "/.assetsignore",
+    "/%2Egit/config",
+  ])
+    expect((await request.get(prive)).status(), prive).toBe(404);
+  for (const public_ of ["/", "/app.js", "/sw.js", "/fonts/dm-sans.woff2"])
+    expect((await request.get(public_)).status(), public_).toBe(200);
+});

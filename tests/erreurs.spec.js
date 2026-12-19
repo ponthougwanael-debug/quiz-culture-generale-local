@@ -1,7 +1,7 @@
 // Mode « Revoir mes erreurs » : les questions ratées sont gardées sur
 // l'appareil et reviennent jusqu'à ce qu'on trouve la bonne réponse.
 const { test, expect } = require("@playwright/test");
-const { jouer, ouvrirTheme, indexBonneReponse } = require("./outils");
+const { jouer, ouvrirTheme, indexBonneReponse, repondre } = require("./outils");
 
 const erreurs = (page) => page.evaluate(() => getMistakes());
 
@@ -98,12 +98,15 @@ test("« Tout effacer » vide la liste après confirmation", async ({ page }) =>
   await jouer(page, 8);
   await page.locator("#home").click();
   // Annuler ne change rien.
-  page.once("dialog", (d) => d.dismiss());
   await page.locator("#review-clear").click();
+  expect(await repondre(page, false)).toBe(
+    "Effacer toutes les questions à revoir ?",
+  );
   expect(await erreurs(page)).toHaveLength(2);
-  page.once("dialog", (d) => d.accept());
   await page.locator("#review-clear").click();
-  expect(await erreurs(page)).toEqual([]);
+  await repondre(page, true);
+  // L'effacement suit la fermeture de la fenêtre : on attend qu'il soit fait.
+  await expect.poll(() => erreurs(page)).toEqual([]);
   await expect(page.locator("#review-panel")).toBeHidden();
 });
 
@@ -155,4 +158,35 @@ test("une donnée illisible dans le stockage ne bloque pas le site", async ({
   await ouvrirTheme(page, "Histoire");
   await jouer(page, 9);
   expect(await erreurs(page)).toHaveLength(1);
+});
+
+test("modifier un quiz personnel retire les erreurs des questions changées", async ({
+  page,
+}) => {
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").fill("Perso");
+  await page.locator("#quiz-theme").selectOption("Sport");
+  for (const [i, [q, reponse]] of [
+    ["Gardée ?", "Oui"],
+    ["Réécrite ?", "Oui"],
+  ].entries()) {
+    if (i) await page.locator("#add-question").click();
+    const bloc = page.locator("#question-list .question-block").nth(i);
+    await bloc.locator(".q-text").fill(q);
+    await bloc.locator(".q-answer").fill(reponse);
+    await bloc.locator(".q-options").fill("Non, Peut-être, Jamais");
+  }
+  await page.locator("#create-submit").click();
+  await page.locator('#community-grid [data-action="play"]').click();
+  await jouer(page, 0);
+  expect(await erreurs(page)).toHaveLength(2);
+  await page.locator("#home").click();
+  await page.locator('#community-grid [data-action="edit"]').click();
+  await page
+    .locator("#question-list .question-block")
+    .nth(1)
+    .locator(".q-text")
+    .fill("Nouvelle question ?");
+  await page.locator("#create-submit").click();
+  expect((await erreurs(page)).map((q) => q.q)).toEqual(["Gardée ?"]);
 });

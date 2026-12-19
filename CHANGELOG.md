@@ -2,6 +2,14 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 18:54 — Animation des boutons
+
+- Les boutons (« Lancer », « Jouer », « Question suivante », « Rejouer »…) réagissent plus nettement : ils montent légèrement au survol avec un mouvement qui ralentit en fin de course, et leur flèche glisse vers l’avant.
+- À l’appui, le bouton se tasse brièvement (97 % de sa taille) pour confirmer le clic ; la partie démarre toujours immédiatement, sans attente ajoutée.
+- Seuls la position, la transparence et la couleur de fond sont animées, pour rester fluide.
+- Si l’appareil demande de réduire les animations, les boutons ne bougent plus du tout : seules les couleurs changent.
+- Nouveau test `tests/animation.spec.js` (survol, flèche, appui, réglage « réduire les animations »).
+
 ### 2026-12-19 à 15:14 — Relecture et ajustement des questions
 
 - Correction d’une tournure maladroite dans l’explication du Christ Rédempteur (« depuis… depuis »).

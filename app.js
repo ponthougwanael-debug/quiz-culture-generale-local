@@ -455,7 +455,7 @@ function renderQuestion() {
   const answers = currentOptions[questionIndex]
     .map(
       (a, i) =>
-        `<button class="answer-option" data-answer="${esc(a)}">` +
+        `<button class="answer-option" data-answer="${esc(a)}" aria-keyshortcuts="${i + 1} ${String.fromCharCode(65 + i)}">` +
         `<span class="answer-letter">${String.fromCharCode(65 + i)}</span>${esc(a)}</button>`,
     )
     .join("");
@@ -466,6 +466,7 @@ function renderQuestion() {
     `<p class="eyebrow">${esc((q.theme || current.theme).toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
     `<div class="answer-grid">${answers}</div>` +
     `<p class="feedback" id="feedback" aria-live="polite"></p>` +
+    `<p class="keyboard-hint">Au clavier : touches 1 à ${currentOptions[questionIndex].length} ou A à ${String.fromCharCode(64 + currentOptions[questionIndex].length)} pour répondre, Entrée pour continuer.</p>` +
     `<button class="button button-dark next-button hidden" id="next">${isLast ? "Voir mon résultat" : "Question suivante"} <span>→</span></button>`;
   playView.querySelector(".progress-fill").style.width =
     `${(questionIndex / total) * 100}%`;
@@ -512,6 +513,36 @@ function chooseAnswer(button) {
   if (!button) next.focus();
 }
 const timeUp = () => chooseAnswer(null);
+
+// Raccourcis clavier pendant une question : 1 à 4 ou A à D pour répondre,
+// Entrée pour passer à la suite une fois la réponse donnée.
+document.addEventListener("keydown", (e) => {
+  if (!isPlaying() || e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
+  if (e.target.closest?.("input, select, textarea")) return;
+  const answers = [...playView.querySelectorAll(".answer-option")];
+  if (!answers.length) return;
+  const key = e.key.toUpperCase();
+  let index = -1;
+  if (/^[1-9]$/.test(key)) index = Number(key) - 1;
+  else if (/^[A-Z]$/.test(key)) index = key.charCodeAt(0) - 65;
+  if (index >= 0 && index < answers.length && !locked) {
+    e.preventDefault();
+    chooseAnswer(answers[index]);
+    return;
+  }
+  // Entrée sur un bouton garde son comportement habituel.
+  const next = $("#next");
+  if (
+    e.key === "Enter" &&
+    locked &&
+    next &&
+    !next.classList.contains("hidden") &&
+    !e.target.closest?.("button, a")
+  ) {
+    e.preventDefault();
+    next.click();
+  }
+});
 
 function resultMessage(percent) {
   if (percent === 100) return "Incroyable, sans faute !";

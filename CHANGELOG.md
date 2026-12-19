@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:10 — Raccourcis clavier pendant une partie
+
+- On peut répondre au clavier avec les touches 1 à 4 ou A à D (majuscule ou minuscule), puis passer à la question suivante avec Entrée. Les autres touches, et celles combinées à Ctrl, Cmd ou Alt, ne font rien ; la saisie dans la fenêtre de création n’est pas gênée.
+- Un rappel discret des raccourcis s’affiche sous les réponses sur ordinateur (masqué sur les écrans tactiles), et chaque réponse annonce son raccourci aux lecteurs d’écran.
+- Nouveaux tests dans `tests/quiz.spec.js`.
+
 ### 2026-12-19 à 16:09 — Messages affichés plus longtemps
 
 - Les messages temporaires (quiz enregistré, lien copié, import…) disparaissaient après 2,6 secondes, trop vite pour les lire. Ils restent désormais 4 secondes au moins, davantage pour les longs messages, et 10 secondes au plus.

@@ -2,6 +2,13 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 15:14 — Relecture et ajustement des questions
+
+- Correction d’une tournure maladroite dans l’explication du Christ Rédempteur (« depuis… depuis »).
+- Explication du marathon précisée : 42,195 km est la distance courue aux Jeux de Londres en 1908, devenue officielle seulement en 1921.
+- Trois questions trop faciles pour un quiz « Difficile » sont remplacées : l’échiquier et le guacamole (« Pour les fins connaisseurs ») cèdent la place au palindrome et au chiffre romain D ; les Jeux olympiques antiques (« Pour les vrais mordus ») aux premiers Jeux modernes d’Athènes en 1896.
+- Nouveau test de relecture dans `tests/quiz.spec.js` : apostrophes typographiques, espaces en trop, ponctuation finale et mots outils répétés dans une même explication. Vérifié qu’il échoue sur l’ancienne version.
+
 ### 2026-12-16 à 23:23 — Style « Contraste élevé »
 
 - Nouveau style pour les personnes malvoyantes : fond noir, texte blanc, accents jaunes et bordures marquées.

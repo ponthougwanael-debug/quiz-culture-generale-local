@@ -309,3 +309,28 @@ test("des données abîmées dans le navigateur ne font pas planter le site", as
   await expect(page.locator(".empty-state")).toBeVisible();
   expect(erreurs).toEqual([]);
 });
+
+test("deux onglets ouverts restent à jour l'un de l'autre", async ({
+  page,
+  context,
+}) => {
+  const autre = await context.newPage();
+  await autre.goto("/");
+  // Un quiz créé dans le premier onglet apparaît dans le second.
+  await creerQuiz(page, "Créé ailleurs", "Sport", [
+    { q: "Q1 ?", reponse: "Oui", autres: "Non, Peut-être" },
+  ]);
+  await expect(autre.locator("#community-grid h3")).toHaveText("Créé ailleurs");
+  // Le chrono et le style suivent aussi.
+  await page.locator("#timer-toggle").check();
+  await expect(autre.locator("#timer-toggle")).toBeChecked();
+  await page.getByLabel("Style du site").selectOption("ocean");
+  await expect(autre.locator("html")).toHaveAttribute("data-theme", "ocean");
+  await expect(autre.getByLabel("Style du site")).toHaveValue("ocean");
+  // Une partie en cours dans le second onglet n'est pas interrompue.
+  await autre.locator('.theme-card[data-theme="Sport"]').click();
+  await autre.locator("#play-view .quiz-card .card-link").first().click();
+  await page.locator('#community-grid [data-action="play"]').click();
+  await page.locator(".topbar .brand").click();
+  await expect(autre.locator(".answer-option").first()).toBeVisible();
+});

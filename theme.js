@@ -43,6 +43,13 @@ systemDark.addEventListener("change", applyTheme);
 
 document.addEventListener("DOMContentLoaded", () => {
   const select = document.querySelector("#theme-select");
+  // Style changé dans un autre onglet du site.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== THEME_STORAGE && e.key !== null) return;
+    choice = readTheme();
+    select.value = THEMES.includes(choice) ? choice : "auto";
+    applyTheme();
+  });
   select.value = THEMES.includes(choice) ? choice : "auto";
   select.addEventListener("change", () => {
     choice = select.value;

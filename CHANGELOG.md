@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:11 — Onglets synchronisés
+
+- Avec le site ouvert dans plusieurs onglets, un changement fait dans l’un (quiz créé, modifié ou importé, meilleur score, erreurs à revoir, mode chrono, style du site) apparaît aussitôt dans les autres, sans recharger. Une partie en cours n’est pas interrompue.
+- Nouveau test dans `tests/mes-quiz.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:10 — Raccourcis clavier pendant une partie
 
 - On peut répondre au clavier avec les touches 1 à 4 ou A à D (majuscule ou minuscule), puis passer à la question suivante avec Entrée. Les autres touches, et celles combinées à Ctrl, Cmd ou Alt, ne font rien ; la saisie dans la fenêtre de création n’est pas gênée.

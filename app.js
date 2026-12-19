@@ -1195,6 +1195,19 @@ createForm.addEventListener("submit", (e) => {
   saveQuizFromForm();
 });
 
+// Un autre onglet du site a modifié les données (quiz, scores, erreurs,
+// réglages) : on met l'accueil à jour. Une partie en cours n'est pas
+// interrompue ; l'accueil sera de toute façon redessiné en y revenant.
+window.addEventListener("storage", (e) => {
+  if (e.key !== null && !e.key.startsWith("quizorama-")) return;
+  if (e.key === SETTINGS_STORAGE || e.key === null)
+    timerToggle.checked = getSettings().timer === true;
+  if (!isPlaying()) {
+    renderThemes();
+    renderCommunity();
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Démarrage
 // ---------------------------------------------------------------------------

@@ -41,6 +41,36 @@ test("les données des quiz sont cohérentes", async ({ page }) => {
   expect(problemes).toEqual([]);
 });
 
+test("les textes des quiz sont relus : typographie et répétitions", async ({
+  page,
+}) => {
+  const problemes = await page.evaluate(() => {
+    const erreurs = [];
+    // Mots outils qui ne devraient pas revenir deux fois dans une même
+    // explication (ex. « depuis le sommet… depuis 1931 »).
+    const motsOutils = ["depuis", "pendant", "avant", "après", "lors"];
+    for (const quiz of QUIZZES) {
+      for (const q of quiz.questions) {
+        const textes = [q.q, q.fact, ...q.options];
+        for (const t of textes) {
+          if (t.includes("'")) erreurs.push(`apostrophe droite : ${t}`);
+          if (/\s{2,}/.test(t) || t !== t.trim())
+            erreurs.push(`espaces en trop : ${t}`);
+        }
+        if (!/\?$/.test(q.q)) erreurs.push(`question sans « ? » : ${q.q}`);
+        if (!/[.!]$/.test(q.fact))
+          erreurs.push(`explication sans point final : ${q.fact}`);
+        const mots = q.fact.toLowerCase().match(/\p{L}+/gu) || [];
+        for (const m of motsOutils)
+          if (mots.filter((x) => x === m).length > 1)
+            erreurs.push(`« ${m} » répété : ${q.fact}`);
+      }
+    }
+    return erreurs;
+  });
+  expect(problemes).toEqual([]);
+});
+
 test("six thèmes, chacun avec trois quiz de dix questions", async ({
   page,
 }) => {

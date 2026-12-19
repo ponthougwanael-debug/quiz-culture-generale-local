@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:07 — Bouton « Précédent » après un lien du menu
+
+- Correction : après un clic sur « Découvrir », « Mes quiz » ou le logo pendant une partie, le bouton « Précédent » du navigateur semblait ne rien faire au premier appui (il revenait sur une étape « partie » invisible). Le lien remplace désormais cette étape, et « Précédent » ramène directement en haut de l’accueil.
+- Nouveau test dans `tests/navigation.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:06 — Site hors connexion plus rapide sur réseau lent
 
 - Correction : sur un réseau très lent mais pas coupé (métro, wifi saturé), le site pouvait attendre très longtemps avant de s’afficher. Il attend désormais 3 secondes au plus, puis affiche la copie gardée sur l’appareil ; la réponse du réseau, si elle arrive ensuite, met cette copie à jour.

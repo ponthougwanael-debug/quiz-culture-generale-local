@@ -606,10 +606,18 @@ window.addEventListener("popstate", () => {
   showHome();
   scrollToTop();
 });
-// Liens du menu, du logo et du pied de page pendant une partie :
-// on réaffiche l'accueil avant que le navigateur ne fasse défiler vers l'ancre.
+// Liens du menu, du logo et du pied de page pendant une partie : on réaffiche
+// l'accueil, et le lien prend la place de l'étape « partie » dans l'historique
+// (sinon « Précédent » ramènerait d'abord sur cette étape, sans effet visible).
 document.addEventListener("click", (e) => {
-  if (e.target.closest('a[href^="#"]') && isPlaying()) showHome();
+  const link = e.target.closest('a[href^="#"]');
+  if (!link || !isPlaying()) return;
+  e.preventDefault();
+  const hash = link.getAttribute("href");
+  if (history.state?.view === "play") history.replaceState(null, "", hash);
+  else history.pushState(null, "", hash);
+  showHome();
+  document.querySelector(hash)?.scrollIntoView();
 });
 
 // ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@
 const STORAGE = "quizorama-community-v1";
 const SCORES_STORAGE = "quizorama-scores-v1";
 const SETTINGS_STORAGE = "quizorama-reglages-v1";
+const MISTAKES_STORAGE = "quizorama-erreurs-v1";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -134,12 +135,63 @@ function bestScoreText(quizId) {
 }
 
 // ---------------------------------------------------------------------------
+// Erreurs à revoir : chaque question ratée est gardée (avec son thème) jusqu'à
+// ce qu'on y réponde juste, dans n'importe quel quiz.
+// ---------------------------------------------------------------------------
+const MAX_MISTAKES = 100; // au-delà, les plus anciennes sont oubliées
+const REVIEW_COUNT = 10;
+const REVIEW_ID = "erreurs";
+const sameQuestion = (a, b) => a.q === b.q && a.answer === b.answer;
+
+// Ne garde que les champs utiles, au bon format : les données du navigateur
+// peuvent être abîmées ou modifiées à la main.
+function cleanMistake(question, theme = "") {
+  const { q, options, answer, fact, wiki } = question || {};
+  const entry = { q, options, answer, theme: question?.theme || theme };
+  if (!isValidQuiz({ id: "x", title: "x", theme: "x", questions: [entry] }))
+    return null;
+  if (!isText(entry.theme)) entry.theme = "Mes erreurs";
+  if (isText(fact)) entry.fact = fact;
+  if (isText(wiki)) entry.wiki = wiki;
+  return entry;
+}
+function getMistakes() {
+  const list = readStorage(MISTAKES_STORAGE, []);
+  return Array.isArray(list)
+    ? list.map((m) => cleanMistake(m)).filter(Boolean)
+    : [];
+}
+function rememberMistake(question, theme) {
+  const entry = cleanMistake(question, theme);
+  if (!entry) return;
+  const list = getMistakes().filter((m) => !sameQuestion(m, entry));
+  writeStorage(MISTAKES_STORAGE, [...list, entry].slice(-MAX_MISTAKES));
+}
+function forgetMistake(question) {
+  const list = getMistakes();
+  const kept = list.filter((m) => !sameQuestion(m, question));
+  if (kept.length !== list.length) writeStorage(MISTAKES_STORAGE, kept);
+}
+
+// Partie de révision : jusqu'à dix erreurs, dans un ordre différent à chaque fois.
+function reviewQuiz() {
+  return {
+    id: REVIEW_ID,
+    title: "Revoir mes erreurs",
+    theme: "Mes erreurs",
+    review: true,
+    questions: shuffle(getMistakes()).slice(0, REVIEW_COUNT),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Accueil : thèmes et « Mes quiz » (quiz créés ou reçus sur cet appareil)
 // ---------------------------------------------------------------------------
 const themeGrid = $("#theme-grid"),
   randomLevel = $("#random-level"),
   randomBest = $("#random-best"),
   timerToggle = $("#timer-toggle"),
+  reviewPanel = $("#review-panel"),
   communityGrid = $("#community-grid"),
   communitySearch = $("#community-search"),
   communityTheme = $("#community-theme"),
@@ -171,8 +223,15 @@ const themeCard = (t) =>
   `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
   `<span class="theme-arrow" aria-hidden="true">↗</span></button>`;
 
+function renderReview() {
+  const n = getMistakes().length;
+  reviewPanel.hidden = n === 0;
+  $("#review-count").textContent = `${plural(n, "question")} à revoir`;
+}
+
 function renderThemes() {
   randomBest.textContent = bestScoreText(randomQuizId(randomLevel.value));
+  renderReview();
   themeGrid.innerHTML = THEME_INFO.map(themeCard).join("");
   themeGrid.querySelectorAll(".theme-card").forEach((el, i) => {
     // Couleur posée en JavaScript : autorisée par la politique de sécurité,
@@ -270,6 +329,13 @@ function randomQuiz(level = "") {
   };
 }
 $("#random-start").onclick = () => startQuiz(randomQuiz(randomLevel.value));
+$("#review-start").onclick = () => startQuiz(reviewQuiz());
+$("#review-clear").onclick = () => {
+  if (!confirm("Effacer toutes les questions à revoir ?")) return;
+  writeStorage(MISTAKES_STORAGE, []);
+  renderReview();
+  showToast("Les questions à revoir ont été effacées.");
+};
 randomLevel.addEventListener("change", renderThemes);
 
 const TIME_PER_QUESTION = 20; // secondes
@@ -407,6 +473,8 @@ function chooseAnswer(button) {
   const q = current.questions[questionIndex],
     correct = button?.dataset.answer === q.answer;
   if (correct) score++;
+  if (correct) forgetMistake(q);
+  else rememberMistake(q, current.theme);
   playView.querySelectorAll(".answer-option").forEach((b) => {
     b.disabled = true;
     if (b.dataset.answer === q.answer) b.classList.add("correct");
@@ -447,10 +515,19 @@ function renderResult() {
   const total = current.questions.length,
     percent = Math.round((score / total) * 100),
     // Un quiz reçu par lien n'est pas enregistré : son score non plus.
-    previous = current.shared ? null : saveBestScore(current.id, score, total),
-    best = getBestScore(current.id);
+    // Ni score enregistré pour un quiz reçu par lien, ni pour une révision.
+    previous =
+      current.shared || current.review
+        ? null
+        : saveBestScore(current.id, score, total),
+    best = getBestScore(current.id),
+    mistakesLeft = getMistakes().length;
   let recordText = "Premier score enregistré sur cet appareil.";
-  if (current.shared)
+  if (current.review)
+    recordText = mistakesLeft
+      ? `Il reste ${plural(mistakesLeft, "question")} à revoir.`
+      : "Plus aucune question à revoir : bravo !";
+  else if (current.shared)
     recordText =
       "Ajoutez ce quiz à vos quiz pour le garder et enregistrer votre score.";
   else if (previous && score / total > previous.score / previous.total)
@@ -465,14 +542,28 @@ function renderResult() {
     `<p>${percent}% de bonnes réponses.<br>${esc(recordText)}</p>` +
     `<section class="result-wikipedia"><h2>Envie d’en savoir davantage ?</h2>` +
     `<p>Explorez les réponses sur Wikipédia :</p><ul>${current.questions.map(wikipediaLink).join("")}</ul></section>` +
-    `<div class="result-actions"><button class="button button-dark" id="replay">Rejouer <span>↻</span></button>` +
+    `<div class="result-actions">` +
+    (current.review && !mistakesLeft
+      ? ""
+      : `<button class="button button-dark" id="replay">Rejouer <span>↻</span></button>`) +
+    (!current.review && score < total
+      ? `<button class="button button-outline" id="review">Revoir mes erreurs</button>`
+      : "") +
     (current.shared
       ? `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button>`
       : "") +
     `<button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
-  // Les questions au hasard sont tirées à nouveau à chaque partie.
-  $("#replay").onclick = () =>
-    startQuiz(current.random ? randomQuiz(current.level) : current);
+  // Les questions au hasard et les révisions sont tirées à nouveau à chaque partie.
+  $("#replay")?.addEventListener("click", () =>
+    startQuiz(
+      current.random
+        ? randomQuiz(current.level)
+        : current.review
+          ? reviewQuiz()
+          : current,
+    ),
+  );
+  $("#review")?.addEventListener("click", () => startQuiz(reviewQuiz()));
   $("#home").onclick = leavePlayView;
   // Le score de la partie qui vient d'être jouée est gardé avec le quiz.
   const playedScore = score;

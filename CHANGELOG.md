@@ -2,6 +2,12 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:06 — Site hors connexion plus rapide sur réseau lent
+
+- Correction : sur un réseau très lent mais pas coupé (métro, wifi saturé), le site pouvait attendre très longtemps avant de s’afficher. Il attend désormais 3 secondes au plus, puis affiche la copie gardée sur l’appareil ; la réponse du réseau, si elle arrive ensuite, met cette copie à jour.
+- L’icône Apple et l’icône « maskable » sont aussi gardées pour le mode hors connexion. Le nom du cache passe à `quizorama-v2`, ce qui efface l’ancienne copie.
+- Nouveau fichier `tests/service-worker.spec.js` : le service worker est testé avec un réseau, un cache et une horloge simulés (en ligne, hors ligne, réseau lent avec ou sans copie, erreur du serveur). Vérifié qu’il échoue sur l’ancienne version.
+
 ### 2026-12-19 à 15:41 — Mode « Revoir mes erreurs »
 
 - Chaque question ratée, ou restée sans réponse quand le chrono est activé, est gardée sur l’appareil avec son thème. Elle disparaît de la liste dès qu’on y répond juste, dans n’importe quel quiz (préconçu, personnel, reçu par lien ou au hasard).

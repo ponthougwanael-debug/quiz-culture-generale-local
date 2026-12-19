@@ -831,6 +831,9 @@ function saveQuizFromForm() {
     // Si les questions changent, l'ancien meilleur score n'a plus de sens.
     if (JSON.stringify(existing.questions) !== JSON.stringify(questions))
       deleteBestScore(existing.id);
+    // Une question retirée ou réécrite n'est plus à revoir.
+    for (const old of existing.questions)
+      if (!questions.some((q) => sameQuestion(q, old))) forgetMistake(old);
     Object.assign(existing, { title, theme, questions });
   } else list.unshift({ id: newQuizId(), title, theme, questions });
   if (!saveCommunity(list))

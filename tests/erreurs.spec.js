@@ -156,3 +156,34 @@ test("une donnée illisible dans le stockage ne bloque pas le site", async ({
   await jouer(page, 9);
   expect(await erreurs(page)).toHaveLength(1);
 });
+
+test("modifier un quiz personnel retire les erreurs des questions changées", async ({
+  page,
+}) => {
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").fill("Perso");
+  await page.locator("#quiz-theme").selectOption("Sport");
+  for (const [i, [q, reponse]] of [
+    ["Gardée ?", "Oui"],
+    ["Réécrite ?", "Oui"],
+  ].entries()) {
+    if (i) await page.locator("#add-question").click();
+    const bloc = page.locator("#question-list .question-block").nth(i);
+    await bloc.locator(".q-text").fill(q);
+    await bloc.locator(".q-answer").fill(reponse);
+    await bloc.locator(".q-options").fill("Non, Peut-être, Jamais");
+  }
+  await page.locator("#create-submit").click();
+  await page.locator('#community-grid [data-action="play"]').click();
+  await jouer(page, 0);
+  expect(await erreurs(page)).toHaveLength(2);
+  await page.locator("#home").click();
+  await page.locator('#community-grid [data-action="edit"]').click();
+  await page
+    .locator("#question-list .question-block")
+    .nth(1)
+    .locator(".q-text")
+    .fill("Nouvelle question ?");
+  await page.locator("#create-submit").click();
+  expect((await erreurs(page)).map((q) => q.q)).toEqual(["Gardée ?"]);
+});

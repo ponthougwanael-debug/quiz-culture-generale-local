@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:13 — Erreurs à revoir après modification d’un quiz
+
+- Correction : quand on modifie un de ses quiz, les questions retirées ou réécrites ne restent plus dans « Revoir mes erreurs ». Les autres erreurs sont gardées, y compris celles d’un quiz supprimé, qu’on peut toujours vouloir revoir.
+- Nouveau test dans `tests/erreurs.spec.js`, qui échouait sur l’ancienne version (vérifié aussi sur 8 répétitions).
+
 ### 2026-12-19 à 16:11 — Onglets synchronisés
 
 - Avec le site ouvert dans plusieurs onglets, un changement fait dans l’un (quiz créé, modifié ou importé, meilleur score, erreurs à revoir, mode chrono, style du site) apparaît aussitôt dans les autres, sans recharger. Une partie en cours n’est pas interrompue.

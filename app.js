@@ -7,6 +7,7 @@
 const STORAGE = "quizorama-community-v1";
 const SCORES_STORAGE = "quizorama-scores-v1";
 const SETTINGS_STORAGE = "quizorama-reglages-v1";
+const MISTAKES_STORAGE = "quizorama-erreurs-v1";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -25,8 +26,11 @@ const lower = (text) => text.toLocaleLowerCase("fr");
 // « 1 question », « 2 questions ».
 const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
+// Défilement doux, sauf si l'appareil demande de réduire les animations.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = () => (reducedMotion.matches ? "auto" : "smooth");
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 // Après un changement d'écran dans la vue de jeu, le titre reçoit le focus :
@@ -38,6 +42,10 @@ function focusHeading() {
   heading.focus({ preventScroll: true });
 }
 
+// Durée d'affichage d'un message : 4 secondes au moins, davantage pour les
+// longs messages (environ le temps de les lire), 10 secondes au plus.
+const toastDuration = (text) =>
+  Math.min(10_000, Math.max(4_000, text.length * 70));
 let toastTimer;
 function showToast(text) {
   const toast = $("#toast");
@@ -45,8 +53,47 @@ function showToast(text) {
   toast.classList.add("show");
   // Un nouveau message repart pour une durée complète.
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  toastTimer = setTimeout(
+    () => toast.classList.remove("show"),
+    toastDuration(text),
+  );
 }
+
+// Pose une question dans une fenêtre au style du site (au lieu de confirm()).
+// Renvoie une promesse : true si la personne confirme, false sinon (bouton
+// d'annulation, touche Échap ou clic sur le fond). Avec `link`, affiche un
+// lien à copier et un seul bouton (au lieu de prompt()).
+const askDialog = $("#ask-dialog");
+function ask(
+  message,
+  { confirm = "Confirmer", cancel = "Annuler", danger = false, link = "" } = {},
+) {
+  const confirmButton = $("#ask-confirm"),
+    cancelButton = $("#ask-cancel"),
+    linkField = $("#ask-link");
+  $("#ask-message").textContent = message;
+  confirmButton.textContent = confirm;
+  confirmButton.classList.toggle("button-danger", danger);
+  cancelButton.textContent = cancel;
+  cancelButton.hidden = !cancel;
+  linkField.hidden = !link;
+  linkField.value = link;
+  askDialog.returnValue = "";
+  askDialog.showModal();
+  // Par prudence, le focus va sur le choix sans conséquence.
+  if (link) linkField.select();
+  else cancelButton.focus();
+  return new Promise((resolve) =>
+    askDialog.addEventListener(
+      "close",
+      () => resolve(askDialog.returnValue === "oui"),
+      { once: true },
+    ),
+  );
+}
+askDialog.addEventListener("click", (e) => {
+  if (e.target === askDialog) askDialog.close(); // clic sur le fond
+});
 
 // ---------------------------------------------------------------------------
 // Stockage dans le navigateur
@@ -89,9 +136,22 @@ function isValidQuiz(quiz) {
     )
   );
 }
+// Ne garde que les champs connus, au bon format : une explication abîmée
+// est remplacée par l'explication par défaut, les champs inconnus retirés.
+const normalizeQuiz = ({ id, title, theme, questions }) => ({
+  id,
+  title,
+  theme,
+  questions: questions.map(({ q, options, answer, fact }) => ({
+    q,
+    options,
+    answer,
+    fact: isText(fact) ? fact : defaultFact(answer),
+  })),
+});
 function getCommunity() {
   const list = readStorage(STORAGE, []);
-  return Array.isArray(list) ? list.filter(isValidQuiz) : [];
+  return Array.isArray(list) ? list.filter(isValidQuiz).map(normalizeQuiz) : [];
 }
 const saveCommunity = (list) => writeStorage(STORAGE, list);
 
@@ -106,7 +166,14 @@ function getScores() {
 }
 function getBestScore(quizId) {
   const best = getScores()[quizId];
-  return best && Number.isInteger(best.score) && Number.isInteger(best.total)
+  // Le stockage peut être modifié à la main : on refuse un score impossible
+  // (total nul, score négatif ou supérieur au total).
+  return best &&
+    Number.isInteger(best.score) &&
+    Number.isInteger(best.total) &&
+    best.total > 0 &&
+    best.score >= 0 &&
+    best.score <= best.total
     ? best
     : null;
 }
@@ -134,12 +201,63 @@ function bestScoreText(quizId) {
 }
 
 // ---------------------------------------------------------------------------
+// Erreurs à revoir : chaque question ratée est gardée (avec son thème) jusqu'à
+// ce qu'on y réponde juste, dans n'importe quel quiz.
+// ---------------------------------------------------------------------------
+const MAX_MISTAKES = 100; // au-delà, les plus anciennes sont oubliées
+const REVIEW_COUNT = 10;
+const REVIEW_ID = "erreurs";
+const sameQuestion = (a, b) => a.q === b.q && a.answer === b.answer;
+
+// Ne garde que les champs utiles, au bon format : les données du navigateur
+// peuvent être abîmées ou modifiées à la main.
+function cleanMistake(question, theme = "") {
+  const { q, options, answer, fact, wiki } = question || {};
+  const entry = { q, options, answer, theme: question?.theme || theme };
+  if (!isValidQuiz({ id: "x", title: "x", theme: "x", questions: [entry] }))
+    return null;
+  if (!isText(entry.theme)) entry.theme = "Mes erreurs";
+  if (isText(fact)) entry.fact = fact;
+  if (isText(wiki)) entry.wiki = wiki;
+  return entry;
+}
+function getMistakes() {
+  const list = readStorage(MISTAKES_STORAGE, []);
+  return Array.isArray(list)
+    ? list.map((m) => cleanMistake(m)).filter(Boolean)
+    : [];
+}
+function rememberMistake(question, theme) {
+  const entry = cleanMistake(question, theme);
+  if (!entry) return;
+  const list = getMistakes().filter((m) => !sameQuestion(m, entry));
+  writeStorage(MISTAKES_STORAGE, [...list, entry].slice(-MAX_MISTAKES));
+}
+function forgetMistake(question) {
+  const list = getMistakes();
+  const kept = list.filter((m) => !sameQuestion(m, question));
+  if (kept.length !== list.length) writeStorage(MISTAKES_STORAGE, kept);
+}
+
+// Partie de révision : jusqu'à dix erreurs, dans un ordre différent à chaque fois.
+function reviewQuiz() {
+  return {
+    id: REVIEW_ID,
+    title: "Revoir mes erreurs",
+    theme: "Mes erreurs",
+    review: true,
+    questions: shuffle(getMistakes()).slice(0, REVIEW_COUNT),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Accueil : thèmes et « Mes quiz » (quiz créés ou reçus sur cet appareil)
 // ---------------------------------------------------------------------------
 const themeGrid = $("#theme-grid"),
   randomLevel = $("#random-level"),
   randomBest = $("#random-best"),
   timerToggle = $("#timer-toggle"),
+  reviewPanel = $("#review-panel"),
   communityGrid = $("#community-grid"),
   communitySearch = $("#community-search"),
   communityTheme = $("#community-theme"),
@@ -167,12 +285,19 @@ function themeBestScore(theme) {
 }
 const themeCard = (t) =>
   `<button type="button" class="theme-card" data-theme="${esc(t.name)}">` +
-  `<span class="theme-icon" aria-hidden="true">${t.icon}</span><strong>${esc(t.name)}</strong>` +
+  `<span class="theme-icon" aria-hidden="true">${esc(t.icon)}</span><strong>${esc(t.name)}</strong>` +
   `<small>${esc(t.count)}</small>${themeBestScore(t.name)}` +
   `<span class="theme-arrow" aria-hidden="true">↗</span></button>`;
 
+function renderReview() {
+  const n = getMistakes().length;
+  reviewPanel.hidden = n === 0;
+  $("#review-count").textContent = `${plural(n, "question")} à revoir`;
+}
+
 function renderThemes() {
   randomBest.textContent = bestScoreText(randomQuizId(randomLevel.value));
+  renderReview();
   themeGrid.innerHTML = THEME_INFO.map(themeCard).join("");
   themeGrid.querySelectorAll(".theme-card").forEach((el, i) => {
     // Couleur posée en JavaScript : autorisée par la politique de sécurité,
@@ -200,7 +325,7 @@ const communityCard = (q) =>
   `</div></article>`;
 
 const emptyState = (title, text) =>
-  `<div class="empty-state"><strong>${title}</strong>${text}</div>`;
+  `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>`;
 
 function renderCommunity() {
   const all = getCommunity(),
@@ -270,6 +395,19 @@ function randomQuiz(level = "") {
   };
 }
 $("#random-start").onclick = () => startQuiz(randomQuiz(randomLevel.value));
+$("#review-start").onclick = () => startQuiz(reviewQuiz());
+$("#review-clear").onclick = async () => {
+  if (
+    !(await ask("Effacer toutes les questions à revoir ?", {
+      confirm: "Tout effacer",
+      danger: true,
+    }))
+  )
+    return;
+  writeStorage(MISTAKES_STORAGE, []);
+  renderReview();
+  showToast("Les questions à revoir ont été effacées.");
+};
 randomLevel.addEventListener("change", renderThemes);
 
 const TIME_PER_QUESTION = 20; // secondes
@@ -372,7 +510,7 @@ function renderQuestion() {
   const answers = currentOptions[questionIndex]
     .map(
       (a, i) =>
-        `<button class="answer-option" data-answer="${esc(a)}">` +
+        `<button class="answer-option" data-answer="${esc(a)}" aria-keyshortcuts="${i + 1} ${String.fromCharCode(65 + i)}">` +
         `<span class="answer-letter">${String.fromCharCode(65 + i)}</span>${esc(a)}</button>`,
     )
     .join("");
@@ -383,6 +521,7 @@ function renderQuestion() {
     `<p class="eyebrow">${esc((q.theme || current.theme).toUpperCase())}</p><h1>${esc(q.q)}</h1>` +
     `<div class="answer-grid">${answers}</div>` +
     `<p class="feedback" id="feedback" aria-live="polite"></p>` +
+    `<p class="keyboard-hint">Au clavier : touches 1 à ${currentOptions[questionIndex].length} ou A à ${String.fromCharCode(64 + currentOptions[questionIndex].length)} pour répondre, Entrée pour continuer.</p>` +
     `<button class="button button-dark next-button hidden" id="next">${isLast ? "Voir mon résultat" : "Question suivante"} <span>→</span></button>`;
   playView.querySelector(".progress-fill").style.width =
     `${(questionIndex / total) * 100}%`;
@@ -407,6 +546,8 @@ function chooseAnswer(button) {
   const q = current.questions[questionIndex],
     correct = button?.dataset.answer === q.answer;
   if (correct) score++;
+  if (correct) forgetMistake(q);
+  else rememberMistake(q, current.theme);
   playView.querySelectorAll(".answer-option").forEach((b) => {
     b.disabled = true;
     if (b.dataset.answer === q.answer) b.classList.add("correct");
@@ -428,6 +569,44 @@ function chooseAnswer(button) {
 }
 const timeUp = () => chooseAnswer(null);
 
+// Raccourcis clavier pendant une question : 1 à 4 ou A à D pour répondre,
+// Entrée pour passer à la suite une fois la réponse donnée.
+document.addEventListener("keydown", (e) => {
+  if (
+    !isPlaying() ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    dialog.open ||
+    askDialog.open
+  )
+    return;
+  if (e.target.closest?.("input, select, textarea")) return;
+  const answers = [...playView.querySelectorAll(".answer-option")];
+  if (!answers.length) return;
+  const key = e.key.toUpperCase();
+  let index = -1;
+  if (/^[1-9]$/.test(key)) index = Number(key) - 1;
+  else if (/^[A-Z]$/.test(key)) index = key.charCodeAt(0) - 65;
+  if (index >= 0 && index < answers.length && !locked) {
+    e.preventDefault();
+    chooseAnswer(answers[index]);
+    return;
+  }
+  // Entrée sur un bouton garde son comportement habituel.
+  const next = $("#next");
+  if (
+    e.key === "Enter" &&
+    locked &&
+    next &&
+    !next.classList.contains("hidden") &&
+    !e.target.closest?.("button, a")
+  ) {
+    e.preventDefault();
+    next.click();
+  }
+});
+
 function resultMessage(percent) {
   if (percent === 100) return "Incroyable, sans faute !";
   if (percent >= 70) return "Bravo, vous en savez un rayon !";
@@ -447,10 +626,19 @@ function renderResult() {
   const total = current.questions.length,
     percent = Math.round((score / total) * 100),
     // Un quiz reçu par lien n'est pas enregistré : son score non plus.
-    previous = current.shared ? null : saveBestScore(current.id, score, total),
-    best = getBestScore(current.id);
+    // Ni score enregistré pour un quiz reçu par lien, ni pour une révision.
+    previous =
+      current.shared || current.review
+        ? null
+        : saveBestScore(current.id, score, total),
+    best = getBestScore(current.id),
+    mistakesLeft = getMistakes().length;
   let recordText = "Premier score enregistré sur cet appareil.";
-  if (current.shared)
+  if (current.review)
+    recordText = mistakesLeft
+      ? `Il reste ${plural(mistakesLeft, "question")} à revoir.`
+      : "Plus aucune question à revoir : bravo !";
+  else if (current.shared)
     recordText =
       "Ajoutez ce quiz à vos quiz pour le garder et enregistrer votre score.";
   else if (previous && score / total > previous.score / previous.total)
@@ -465,14 +653,28 @@ function renderResult() {
     `<p>${percent}% de bonnes réponses.<br>${esc(recordText)}</p>` +
     `<section class="result-wikipedia"><h2>Envie d’en savoir davantage ?</h2>` +
     `<p>Explorez les réponses sur Wikipédia :</p><ul>${current.questions.map(wikipediaLink).join("")}</ul></section>` +
-    `<div class="result-actions"><button class="button button-dark" id="replay">Rejouer <span>↻</span></button>` +
+    `<div class="result-actions">` +
+    (current.review && !mistakesLeft
+      ? ""
+      : `<button class="button button-dark" id="replay">Rejouer <span>↻</span></button>`) +
+    (!current.review && score < total
+      ? `<button class="button button-outline" id="review">Revoir mes erreurs</button>`
+      : "") +
     (current.shared
       ? `<button class="button button-outline" id="shared-save">Ajouter à mes quiz</button>`
       : "") +
     `<button class="button button-outline" id="home">Retour à l’accueil</button></div></div>`;
-  // Les questions au hasard sont tirées à nouveau à chaque partie.
-  $("#replay").onclick = () =>
-    startQuiz(current.random ? randomQuiz(current.level) : current);
+  // Les questions au hasard et les révisions sont tirées à nouveau à chaque partie.
+  $("#replay")?.addEventListener("click", () =>
+    startQuiz(
+      current.random
+        ? randomQuiz(current.level)
+        : current.review
+          ? reviewQuiz()
+          : current,
+    ),
+  );
+  $("#review")?.addEventListener("click", () => startQuiz(reviewQuiz()));
   $("#home").onclick = leavePlayView;
   // Le score de la partie qui vient d'être jouée est gardé avec le quiz.
   const playedScore = score;
@@ -515,10 +717,18 @@ window.addEventListener("popstate", () => {
   showHome();
   scrollToTop();
 });
-// Liens du menu, du logo et du pied de page pendant une partie :
-// on réaffiche l'accueil avant que le navigateur ne fasse défiler vers l'ancre.
+// Liens du menu, du logo et du pied de page pendant une partie : on réaffiche
+// l'accueil, et le lien prend la place de l'étape « partie » dans l'historique
+// (sinon « Précédent » ramènerait d'abord sur cette étape, sans effet visible).
 document.addEventListener("click", (e) => {
-  if (e.target.closest('a[href^="#"]') && isPlaying()) showHome();
+  const link = e.target.closest('a[href^="#"]');
+  if (!link || !isPlaying()) return;
+  e.preventDefault();
+  const hash = link.getAttribute("href");
+  if (history.state?.view === "play") history.replaceState(null, "", hash);
+  else history.pushState(null, "", hash);
+  showHome();
+  document.querySelector(hash)?.scrollIntoView();
 });
 
 // ---------------------------------------------------------------------------
@@ -684,6 +894,9 @@ function saveQuizFromForm() {
     // Si les questions changent, l'ancien meilleur score n'a plus de sens.
     if (JSON.stringify(existing.questions) !== JSON.stringify(questions))
       deleteBestScore(existing.id);
+    // Une question retirée ou réécrite n'est plus à revoir.
+    for (const old of existing.questions)
+      if (!questions.some((q) => sameQuestion(q, old))) forgetMistake(old);
     Object.assign(existing, { title, theme, questions });
   } else list.unshift({ id: newQuizId(), title, theme, questions });
   if (!saveCommunity(list))
@@ -695,14 +908,15 @@ function saveQuizFromForm() {
       ? "Vos modifications ont été enregistrées."
       : "Votre quiz a bien été enregistré sur cet appareil.",
   );
-  $("#mes-quiz").scrollIntoView({ behavior: "smooth" });
+  $("#mes-quiz").scrollIntoView({ behavior: scrollBehavior() });
 }
 
-function deleteQuiz(quiz) {
+async function deleteQuiz(quiz) {
   if (
-    !confirm(
+    !(await ask(
       `Supprimer le quiz « ${quiz.title} » ? Cette action est définitive.`,
-    )
+      { confirm: "Supprimer", danger: true },
+    ))
   )
     return;
   if (!saveCommunity(getCommunity().filter((q) => q.id !== quiz.id)))
@@ -956,7 +1170,11 @@ async function shareQuiz(quiz) {
     await navigator.clipboard.writeText(url);
     showToast("Lien copié : collez-le pour partager ce quiz.");
   } catch {
-    window.prompt("Copiez ce lien pour partager le quiz :", url);
+    await ask("Copiez ce lien pour partager le quiz :", {
+      confirm: "Fermer",
+      cancel: "",
+      link: url,
+    });
   }
 }
 
@@ -1008,6 +1226,15 @@ async function openSharedLink() {
   history.replaceState(null, "", location.href.split("#")[0]);
   const quiz = await decodeQuiz(code);
   if (!quiz) return showToast("Ce lien de quiz est invalide ou incomplet.");
+  // La fenêtre de création resterait par-dessus le quiz reçu : on la ferme,
+  // en demandant confirmation s'il y a des modifications.
+  if (dialog.open) {
+    if (!(await confirmCloseEditor()))
+      return showToast(
+        "Quiz partagé non ouvert : enregistrez ou fermez d’abord votre quiz, puis rouvrez le lien.",
+      );
+    dialog.close();
+  }
   showSharedQuiz(quiz);
 }
 window.addEventListener("hashchange", openSharedLink);
@@ -1015,21 +1242,28 @@ window.addEventListener("hashchange", openSharedLink);
 $("#create-open").onclick = () => openEditor();
 // Fermer sans enregistrer demande confirmation si quelque chose a changé
 // (bouton ×, clic sur le fond assombri ou touche Échap).
-function confirmCloseEditor() {
+async function confirmCloseEditor() {
   return (
     formValues() === formSnapshot ||
-    confirm("Fermer sans enregistrer ? Vos modifications seront perdues.")
+    ask("Fermer sans enregistrer ? Vos modifications seront perdues.", {
+      confirm: "Fermer sans enregistrer",
+      cancel: "Continuer",
+      danger: true,
+    })
   );
 }
-function closeEditor() {
-  if (confirmCloseEditor()) dialog.close();
+async function closeEditor() {
+  if (await confirmCloseEditor()) dialog.close();
 }
 $("#create-close").onclick = closeEditor;
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) closeEditor();
 });
+// Touche Échap : on garde la fenêtre ouverte le temps de poser la question.
 dialog.addEventListener("cancel", (e) => {
-  if (!confirmCloseEditor()) e.preventDefault();
+  if (formValues() === formSnapshot) return;
+  e.preventDefault();
+  closeEditor();
 });
 addQuestionButton.addEventListener("click", () => {
   addQuestionBlock().querySelector(".q-text").focus();
@@ -1037,6 +1271,19 @@ addQuestionButton.addEventListener("click", () => {
 createForm.addEventListener("submit", (e) => {
   e.preventDefault();
   saveQuizFromForm();
+});
+
+// Un autre onglet du site a modifié les données (quiz, scores, erreurs,
+// réglages) : on met l'accueil à jour. Une partie en cours n'est pas
+// interrompue ; l'accueil sera de toute façon redessiné en y revenant.
+window.addEventListener("storage", (e) => {
+  if (e.key !== null && !e.key.startsWith("quizorama-")) return;
+  if (e.key === SETTINGS_STORAGE || e.key === null)
+    timerToggle.checked = getSettings().timer === true;
+  if (!isPlaying()) {
+    renderThemes();
+    renderCommunity();
+  }
 });
 
 // ---------------------------------------------------------------------------

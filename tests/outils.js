@@ -41,6 +41,17 @@ async function remplirQuestion(page, i, { q, reponse, autres, explication }) {
   if (explication) await bloc.locator(".q-fact").fill(explication);
 }
 
+// Répond à la fenêtre de confirmation du site (Confirmer ou Annuler) et
+// renvoie la question posée.
+async function repondre(page, accepter) {
+  const fenetre = page.locator("#ask-dialog");
+  await expect(fenetre).toBeVisible();
+  const message = await page.locator("#ask-message").textContent();
+  await page.locator(accepter ? "#ask-confirm" : "#ask-cancel").click();
+  await expect(fenetre).toBeHidden();
+  return message;
+}
+
 // Quiz de « Mes quiz » enregistrés dans le navigateur.
 const quizEnregistres = (page) => page.evaluate(() => getCommunity());
 
@@ -49,5 +60,6 @@ module.exports = {
   jouer,
   ouvrirTheme,
   remplirQuestion,
+  repondre,
   quizEnregistres,
 };

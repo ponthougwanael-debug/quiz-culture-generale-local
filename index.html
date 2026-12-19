@@ -11,10 +11,7 @@
     />
     <!-- Aperçu affiché quand le lien est partagé (messageries, réseaux).
          Les adresses doivent être complètes : à changer si l'adresse du site change. -->
-    <link
-      rel="canonical"
-      href="https://quiz-culture-generale-local.quizorama.workers.dev/"
-    />
+    <link rel="canonical" href="https://quiz-culture-generale-local.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Quizorama" />
     <meta property="og:locale" content="fr_FR" />
@@ -25,11 +22,11 @@
     />
     <meta
       property="og:url"
-      content="https://quiz-culture-generale-local.quizorama.workers.dev/"
+      content="https://quiz-culture-generale-local.com/"
     />
     <meta
       property="og:image"
-      content="https://quiz-culture-generale-local.quizorama.workers.dev/apercu-partage.png"
+      content="https://quiz-culture-generale-local.com/apercu-partage.png"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -142,6 +139,27 @@
             ><input type="checkbox" id="timer-toggle" /> Mode chrono : 20
             secondes par question, pour tous les quiz</label
           >
+        </div>
+        <div class="random-panel review-panel" id="review-panel" hidden>
+          <div class="random-text">
+            <span class="random-icon" aria-hidden="true">📝</span>
+            <div>
+              <h3>Revoir mes erreurs</h3>
+              <p>
+                Les questions ratées reviennent jusqu’à ce que vous trouviez la
+                bonne réponse.
+              </p>
+              <p class="random-best" id="review-count"></p>
+            </div>
+          </div>
+          <div class="random-controls">
+            <button class="text-button danger" type="button" id="review-clear">
+              Tout effacer
+            </button>
+            <button class="button button-dark" type="button" id="review-start">
+              Revoir <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -256,6 +274,21 @@
         >
           Enregistrer mon quiz <span>↗</span>
         </button>
+      </form>
+    </dialog>
+    <!-- Questions de confirmation, au style du site (remplace confirm()). -->
+    <dialog id="ask-dialog" class="ask-dialog" aria-labelledby="ask-message">
+      <form method="dialog" class="ask-form">
+        <p id="ask-message"></p>
+        <input id="ask-link" readonly hidden aria-label="Lien du quiz" />
+        <div class="ask-actions">
+          <button class="button button-outline" value="non" id="ask-cancel">
+            Annuler
+          </button>
+          <button class="button button-dark" value="oui" id="ask-confirm">
+            Confirmer
+          </button>
+        </div>
       </form>
     </dialog>
     <div class="toast" id="toast" role="status"></div>

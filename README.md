@@ -49,7 +49,10 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Questions à choix multiples, explications, progression et résultat final.
 - « Questions au hasard » : 10 questions tirées de tous les thèmes, différentes à chaque partie, avec un choix de niveau facultatif.
 - Mode chrono facultatif : 20 secondes par question ; une question sans réponse à temps compte comme une erreur.
+- « Revoir mes erreurs » : les questions ratées (ou sans réponse à temps) sont gardées sur l’appareil et reviennent, par 10 au plus, jusqu’à ce qu’on trouve la bonne réponse, dans n’importe quel quiz.
 - Ordre des réponses mélangé à chaque partie.
+- Jouable au clavier : touches 1 à 4 ou A à D pour répondre, Entrée pour continuer.
+- Respecte le réglage « réduire les animations » de l’appareil ; plusieurs onglets ouverts restent à jour l’un de l’autre.
 - Meilleur score de chaque quiz enregistré sur l’appareil et affiché sur les cartes.
 - Liens de recherche Wikipédia pour approfondir les réponses.
 - Section « Mes quiz » : création de quiz personnels, qui restent dans le stockage du navigateur et ne sont pas publiés sur Internet.
@@ -60,11 +63,14 @@ Sur GitHub, les tests et la vérification de la mise en forme se lancent automat
 - Mise en page adaptée aux mobiles.
 - Installable comme une application (« Ajouter à l’écran d’accueil » sur téléphone, icône d’installation dans la barre d’adresse sur ordinateur) et utilisable sans connexion après une première visite.
 
-Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
+Les quiz créés sont enregistrés via `localStorage` sur l’appareil et dans le navigateur courant. Effacer les données du navigateur peut les supprimer : pensez à les exporter (« Exporter mes quiz ») pour en garder une copie. Les meilleurs scores et les questions à revoir sont aussi enregistrés dans `localStorage`. Aucun compte ni partage en ligne n’est inclus.
 
 ## Mise en ligne
 
-Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.quizorama.workers.dev
+Le site est hébergé sur Cloudflare (Workers, fichiers statiques) : https://quiz-culture-generale-local.com
+
+- Le nom de domaine `quiz-culture-generale-local.com` est acheté chez Cloudflare et relié au Worker comme **Custom Domain** (onglet « Domains » du Worker), et non comme « Route » : seul un Custom Domain crée l’enregistrement DNS et le certificat HTTPS.
+- L’ancienne adresse https://quiz-culture-generale-local.quizorama.workers.dev reste active et sert le même site.
 
 - Chaque fusion sur `main` remet le site à jour automatiquement (onglet « Déploiements » du tableau de bord Cloudflare).
 - `wrangler.jsonc` indique à Cloudflare de servir les fichiers du dépôt tels quels, sans compilation.

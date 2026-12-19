@@ -39,6 +39,19 @@ function lireEnTetes() {
   return enTetes;
 }
 
+// Comme Cloudflare, on ne sert que les fichiers du site : ceux exclus par
+// .assetsignore (tests, documentation, .git…) et _headers restent privés.
+const motifs = [
+  "_headers",
+  ...fs
+    .readFileSync(path.join(racine, ".assetsignore"), "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#")),
+];
+const estPrive = (relatif) =>
+  motifs.some((m) => relatif === m || relatif.startsWith(`${m}/`));
+
 http
   .createServer((req, res) => {
     let chemin;
@@ -53,6 +66,7 @@ http
     const fichier = path.join(racine, chemin);
     if (
       !fichier.startsWith(racine + path.sep) ||
+      estPrive(path.relative(racine, fichier).split(path.sep).join("/")) ||
       !fs.existsSync(fichier) ||
       fs.statSync(fichier).isDirectory()
     ) {

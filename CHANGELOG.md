@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:08 — Barre du navigateur aux couleurs du style
+
+- Sur téléphone, la barre du navigateur prenait toujours la couleur claire, même avec les styles Sombre, Océan, Rose ou Contraste élevé. Elle prend désormais la couleur de fond du style affiché, y compris en « Automatique » quand l’appareil passe en mode sombre.
+- Nouveau test dans `tests/theme.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:08 — Meilleurs scores abîmés ignorés
 
 - Correction : un meilleur score modifié à la main ou abîmé dans le stockage du navigateur pouvait s’afficher tel quel (par exemple « 3 / 0 »). Un score impossible (total nul, score négatif ou supérieur au total) est désormais ignoré, puis remplacé par le prochain score obtenu.

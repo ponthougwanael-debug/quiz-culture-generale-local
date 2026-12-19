@@ -30,6 +30,12 @@ function applyTheme() {
     choice,
     systemDark.matches,
   );
+  // Barre du navigateur sur mobile : même couleur que le fond du style.
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const fond = getComputedStyle(document.documentElement)
+    .getPropertyValue("--paper")
+    .trim();
+  if (meta && fond) meta.content = fond;
 }
 
 applyTheme();

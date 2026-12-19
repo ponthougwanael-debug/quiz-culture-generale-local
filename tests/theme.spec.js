@@ -58,3 +58,27 @@ test("contraste élevé : les réponses restent lisibles après le choix", async
   for (const reponse of await page.locator(".answer-option").all())
     await expect(reponse).toHaveCSS("color", "rgb(255, 255, 255)");
 });
+
+test("la barre du navigateur prend la couleur de fond du style", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const barre = page.locator('meta[name="theme-color"]');
+  const fond = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--paper")
+        .trim(),
+    );
+  await expect(barre).toHaveAttribute("content", await fond());
+  for (const style of ["sombre", "ocean", "contraste"]) {
+    await page.getByLabel("Style du site").selectOption(style);
+    await expect(barre).toHaveAttribute("content", await fond());
+  }
+  expect(await fond()).toBe("#000");
+  // En automatique, elle suit aussi le passage de l'appareil en mode sombre.
+  await page.getByLabel("Style du site").selectOption("auto");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(barre).toHaveAttribute("content", "#161815");
+});

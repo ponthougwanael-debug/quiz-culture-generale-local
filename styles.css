@@ -1223,3 +1223,23 @@ dialog::backdrop {
     text-overflow: ellipsis;
   }
 }
+
+/* Réglage « réduire les animations » de l'appareil : pas de défilement doux,
+   ni de mouvement ou de fondu des boutons, cartes et messages. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .button:hover,
+  .theme-card:hover,
+  .quiz-card:hover {
+    transform: none;
+  }
+}

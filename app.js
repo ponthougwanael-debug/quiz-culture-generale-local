@@ -26,8 +26,11 @@ const lower = (text) => text.toLocaleLowerCase("fr");
 // « 1 question », « 2 questions ».
 const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
+// Défilement doux, sauf si l'appareil demande de réduire les animations.
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const scrollBehavior = () => (reducedMotion.matches ? "auto" : "smooth");
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 // Après un changement d'écran dans la vue de jeu, le titre reçoit le focus :
@@ -801,7 +804,7 @@ function saveQuizFromForm() {
       ? "Vos modifications ont été enregistrées."
       : "Votre quiz a bien été enregistré sur cet appareil.",
   );
-  $("#mes-quiz").scrollIntoView({ behavior: "smooth" });
+  $("#mes-quiz").scrollIntoView({ behavior: scrollBehavior() });
 }
 
 function deleteQuiz(quiz) {

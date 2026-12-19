@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:08 — Réglage « réduire les animations » respecté
+
+- Quand l’appareil demande de réduire les animations (réglage d’accessibilité du système), le site ne fait plus de défilement doux et les boutons, cartes et messages ne bougent ni ne glissent plus. Sans ce réglage, rien ne change.
+- Nouveau test dans `tests/accessibilite.spec.js`.
+
 ### 2026-12-19 à 16:08 — Barre du navigateur aux couleurs du style
 
 - Sur téléphone, la barre du navigateur prenait toujours la couleur claire, même avec les styles Sombre, Océan, Rose ou Contraste élevé. Elle prend désormais la couleur de fond du style affiché, y compris en « Automatique » quand l’appareil passe en mode sombre.

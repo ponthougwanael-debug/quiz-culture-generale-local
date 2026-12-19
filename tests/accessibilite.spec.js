@@ -131,3 +131,18 @@ test.describe("fermer la fenêtre de création", () => {
     expect(questions).toBe(0);
   });
 });
+
+test("le réglage « réduire les animations » est respecté", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const carte = page.locator('.theme-card[data-theme="Sport"]');
+  await carte.hover();
+  await expect(carte).toHaveCSS("transform", "none");
+  await expect(carte).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  expect(await page.evaluate(() => scrollBehavior())).toBe("auto");
+  // Sans ce réglage, les animations restent.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  expect(await page.evaluate(() => scrollBehavior())).toBe("smooth");
+});

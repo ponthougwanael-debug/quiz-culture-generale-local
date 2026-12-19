@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:08 — Meilleurs scores abîmés ignorés
+
+- Correction : un meilleur score modifié à la main ou abîmé dans le stockage du navigateur pouvait s’afficher tel quel (par exemple « 3 / 0 »). Un score impossible (total nul, score négatif ou supérieur au total) est désormais ignoré, puis remplacé par le prochain score obtenu.
+- Nouveau test dans `tests/fonctions.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:07 — Lien partagé ouvert pendant la création d’un quiz
 
 - Correction : un lien de quiz partagé ouvert pendant que la fenêtre « Créer un quiz » était ouverte affichait le quiz reçu derrière cette fenêtre. Elle est désormais fermée d’abord ; s’il y a des modifications, une confirmation est demandée, et refuser garde le travail en cours (un message indique de rouvrir le lien ensuite).

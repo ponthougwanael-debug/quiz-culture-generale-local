@@ -107,7 +107,14 @@ function getScores() {
 }
 function getBestScore(quizId) {
   const best = getScores()[quizId];
-  return best && Number.isInteger(best.score) && Number.isInteger(best.total)
+  // Le stockage peut être modifié à la main : on refuse un score impossible
+  // (total nul, score négatif ou supérieur au total).
+  return best &&
+    Number.isInteger(best.score) &&
+    Number.isInteger(best.total) &&
+    best.total > 0 &&
+    best.score >= 0 &&
+    best.score <= best.total
     ? best
     : null;
 }

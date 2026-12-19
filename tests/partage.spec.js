@@ -123,6 +123,31 @@ test("un lien collé alors que le site est ouvert affiche le quiz", async ({
   await expect(page.locator("#theme-grid")).toBeVisible();
 });
 
+test("un lien collé pendant la création d'un quiz ferme d'abord la fenêtre", async ({
+  page,
+}) => {
+  const lien = await lienPartage(page, "Reçu");
+  // Fenêtre ouverte sans modification : elle se ferme sans question.
+  await page.locator("#create-open").click();
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await expect(page.locator("#play-view h1")).toHaveText("Reçu");
+  await expect(page.locator("#create-dialog")).toBeHidden();
+  await page.locator("#back-home").click();
+  // Avec des modifications : on demande, et refuser garde le travail en cours.
+  await page.locator("#create-open").click();
+  await page.locator("#quiz-title").fill("En cours");
+  page.once("dialog", (d) => d.dismiss());
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await expect(page.locator("#toast")).toContainText("Quiz partagé non ouvert");
+  await expect(page.locator("#create-dialog")).toBeVisible();
+  await expect(page.locator("#quiz-title")).toHaveValue("En cours");
+  // Accepter ferme la fenêtre et affiche le quiz reçu.
+  page.once("dialog", (d) => d.accept());
+  await page.evaluate((l) => (location.hash = new URL(l).hash), lien);
+  await expect(page.locator("#create-dialog")).toBeHidden();
+  await expect(page.locator("#play-view h1")).toHaveText("Reçu");
+});
+
 test("la feuille de partage du téléphone est utilisée quand elle existe", async ({
   page,
 }) => {

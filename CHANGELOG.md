@@ -2,6 +2,11 @@
 
 Chaque modification du projet ajoute une entrée en tête de cette liste, avec la date et l’heure (heure de Paris) et le détail des changements. Les heures des entrées plus anciennes que « Horodatage de l’historique » ont été reprises de l’historique git (heure du commit).
 
+### 2026-12-19 à 16:07 — Lien partagé ouvert pendant la création d’un quiz
+
+- Correction : un lien de quiz partagé ouvert pendant que la fenêtre « Créer un quiz » était ouverte affichait le quiz reçu derrière cette fenêtre. Elle est désormais fermée d’abord ; s’il y a des modifications, une confirmation est demandée, et refuser garde le travail en cours (un message indique de rouvrir le lien ensuite).
+- Nouveau test dans `tests/partage.spec.js`, qui échouait sur l’ancienne version.
+
 ### 2026-12-19 à 16:07 — Bouton « Précédent » après un lien du menu
 
 - Correction : après un clic sur « Découvrir », « Mes quiz » ou le logo pendant une partie, le bouton « Précédent » du navigateur semblait ne rien faire au premier appui (il revenait sur une étape « partie » invisible). Le lien remplace désormais cette étape, et « Précédent » ramène directement en haut de l’accueil.

@@ -1107,6 +1107,15 @@ async function openSharedLink() {
   history.replaceState(null, "", location.href.split("#")[0]);
   const quiz = await decodeQuiz(code);
   if (!quiz) return showToast("Ce lien de quiz est invalide ou incomplet.");
+  // La fenêtre de création resterait par-dessus le quiz reçu : on la ferme,
+  // en demandant confirmation s'il y a des modifications.
+  if (dialog.open) {
+    if (!confirmCloseEditor())
+      return showToast(
+        "Quiz partagé non ouvert : enregistrez ou fermez d’abord votre quiz, puis rouvrez le lien.",
+      );
+    dialog.close();
+  }
   showSharedQuiz(quiz);
 }
 window.addEventListener("hashchange", openSharedLink);
